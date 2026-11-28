@@ -137,6 +137,9 @@
         <a href="#soundtrack" class="nav-link">Lagu</a>
         <a href="#members" class="nav-link">Anggota</a>
         <a href="#memories" class="nav-link">Galeri</a>
+        <button type="button" class="nav-link nav-link-btn" id="nav-photobooth-btn">
+          Photobooth
+        </button>
         <a
           href="https://www.instagram.com/xii.mmverse/"
           target="_blank"
@@ -753,6 +756,9 @@
               <button type="button" class="tab-btn" id="gallery-shuffle">
                 Acak
               </button>
+              <button type="button" class="tab-btn" id="gallery-open-booth">
+                Photobooth
+              </button>
               <button type="button" class="tab-btn tab-btn-accent" id="gallery-open-lightbox">
                 Layar Penuh
               </button>
@@ -861,6 +867,9 @@
             <a href="#soundtrack">Lagu</a>
             <a href="#members">Anggota</a>
             <a href="#memories">Galeri</a>
+            <button type="button" class="footer-link-btn" id="footer-photobooth-btn">
+              Photobooth
+            </button>
           </nav>
 
           <div class="footer-socials">
@@ -1010,6 +1019,43 @@
           <p class="modal-role" id="member-modal-role"></p>
           <p class="modal-class">Multimedia 2023 &middot; Angkatan 16 (2023&ndash;2026)</p>
 
+          <div class="member-template-box">
+            <div
+              class="template-style-pills"
+              role="radiogroup"
+              aria-label="Pilih gaya kartu absen"
+            >
+              <button type="button" class="tpl-pill active" data-tpl="paper">
+                Paper
+              </button>
+              <button type="button" class="tpl-pill" data-tpl="darkroom">
+                Darkroom
+              </button>
+              <button type="button" class="tpl-pill" data-tpl="film">
+                Film 35mm
+              </button>
+            </div>
+            <div class="member-card-actions">
+              <button
+                type="button"
+                class="btn-primary member-dl-btn"
+                id="member-download-card"
+              >
+                <i data-feather="download"></i>
+                <span id="member-dl-label">Unduh Kartu Absen</span>
+              </button>
+              <button
+                type="button"
+                class="btn-ghost member-booth-btn"
+                id="member-open-booth"
+              >
+                <i data-feather="camera"></i>
+                <span>Photobooth</span>
+              </button>
+            </div>
+            <p class="member-dl-status" id="member-dl-status" aria-live="polite"></p>
+          </div>
+
           <div class="modal-nav">
             <button type="button" class="text-link" id="member-modal-prev">
               &larr; Sebelumnya
@@ -1072,6 +1118,209 @@
 
       <div class="lightbox-strip-bar">
         <div class="lightbox-thumbs" id="lightbox-thumbs"></div>
+      </div>
+    </div>
+
+    <!-- =====================================
+         FULLSCREEN PHOTOBOOTH POPUP
+         ===================================== -->
+    <div
+      class="photobooth-modal"
+      id="photobooth-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="booth-modal-title"
+      hidden
+    >
+      <div class="booth-topbar">
+        <div class="booth-brand">
+          <span class="booth-kicker">ANGKATAN 16 STUDIO</span>
+          <strong id="booth-modal-title">Photobooth <em>Multimedia 2023</em></strong>
+        </div>
+
+        <div class="booth-top-actions">
+          <span class="booth-status-pill" id="booth-status-pill">Siap Memotret</span>
+          <button
+            type="button"
+            class="lb-btn"
+            id="booth-switch-camera"
+            hidden
+          >
+            Pakai Kamera
+          </button>
+          <button
+            type="button"
+            class="lb-btn lb-btn-close"
+            id="booth-close"
+            aria-label="Tutup Photobooth"
+          >
+            Tutup
+          </button>
+        </div>
+      </div>
+
+      <div class="booth-workspace">
+        <!-- Left: Live Camera / Result Stage -->
+        <div class="booth-stage-col">
+          <div class="booth-viewport" id="booth-viewport">
+            <video
+              id="booth-video"
+              playsinline
+              autoplay
+              muted
+              hidden
+            ></video>
+            <canvas
+              id="booth-live-canvas"
+              class="booth-live-canvas"
+              width="720"
+              height="540"
+            ></canvas>
+
+            <div class="booth-countdown" id="booth-countdown" aria-live="assertive" hidden>3</div>
+            <div class="booth-flash" id="booth-flash" aria-hidden="true"></div>
+
+            <!-- Shot Progress Dots (for 3-Photo Strip) -->
+            <div class="booth-shot-dots" id="booth-shot-dots" hidden>
+              <span class="shot-dot"></span>
+              <span class="shot-dot"></span>
+              <span class="shot-dot"></span>
+            </div>
+
+            <!-- Initial / No-Camera State -->
+            <div class="booth-idle-overlay" id="booth-idle-overlay">
+              <div class="booth-idle-inner">
+                <span class="booth-idle-icon" aria-hidden="true">
+                  <i data-feather="camera"></i>
+                </span>
+                <h3>Photobooth Kenangan</h3>
+                <p id="booth-idle-msg">
+                  Nyalakan kamera untuk coba efek lucu real-time, atau unggah foto dari galeri HP/laptop.
+                </p>
+                <div class="booth-idle-btns">
+                  <button type="button" class="btn-primary booth-gold-btn" id="booth-start-camera">
+                    <i data-feather="video"></i>
+                    <span>Nyalakan Kamera</span>
+                  </button>
+                  <button type="button" class="lb-btn" id="booth-upload-trigger-idle">
+                    Unggah Foto
+                  </button>
+                </div>
+                <small class="booth-privacy-note">
+                  Semua efek diproses lokal di browser &mdash; foto tidak dikirim ke server mana pun.
+                </small>
+              </div>
+            </div>
+          </div>
+
+          <!-- Rendered Polaroid / Photo Strip Result -->
+          <div class="booth-result-wrap" id="booth-result-wrap" hidden>
+            <canvas id="booth-result-canvas" class="booth-result-canvas"></canvas>
+          </div>
+
+          <!-- Stage Action Bar -->
+          <div class="booth-stage-bar" id="booth-live-bar">
+            <button type="button" class="lb-btn" id="booth-mirror-btn" aria-pressed="true">
+              Cermin: On
+            </button>
+
+            <button
+              type="button"
+              class="booth-shutter-btn"
+              id="booth-capture-btn"
+              disabled
+              aria-label="Ambil foto"
+            >
+              <span class="shutter-ring"></span>
+              <span class="shutter-text" id="booth-capture-label">Jepret</span>
+            </button>
+
+            <button type="button" class="lb-btn" id="booth-upload-btn">
+              Unggah Foto
+            </button>
+          </div>
+
+          <div class="booth-stage-bar" id="booth-result-bar" hidden>
+            <button type="button" class="lb-btn" id="booth-retake-btn">
+              &larr; Foto Lagi
+            </button>
+            <button type="button" class="btn-primary booth-gold-btn" id="booth-download-btn">
+              <i data-feather="download"></i>
+              <span>Simpan Hasil PNG</span>
+            </button>
+          </div>
+
+          <input
+            type="file"
+            id="booth-file-input"
+            accept="image/*"
+            multiple
+            hidden
+          />
+        </div>
+
+        <!-- Right: Effects, Layout & Frame Controls -->
+        <aside class="booth-controls-col" aria-label="Pengaturan Photobooth">
+          <div class="booth-control-group">
+            <span class="booth-label">Efek Lucu &amp; Filter</span>
+            <div class="booth-effect-grid" id="booth-effect-grid">
+              <button type="button" class="booth-chip active" data-effect="original">Asli</button>
+              <button type="button" class="booth-chip" data-effect="film1988">Film 1988</button>
+              <button type="button" class="booth-chip" data-effect="mirror">Cermin Kembar</button>
+              <button type="button" class="booth-chip" data-effect="pixel">Pixel 8-bit</button>
+              <button type="button" class="booth-chip" data-effect="vhs">VHS 90an</button>
+              <button type="button" class="booth-chip" data-effect="wavy">Gelombang</button>
+              <button type="button" class="booth-chip" data-effect="pop4">Pop 4x</button>
+              <button type="button" class="booth-chip" data-effect="bw">B&amp;W Klasik</button>
+            </div>
+          </div>
+
+          <div class="booth-control-group">
+            <span class="booth-label">Format Foto</span>
+            <div class="booth-pill-row" id="booth-layout-row">
+              <button type="button" class="booth-chip active" data-layout="polaroid">
+                Polaroid (1 Foto)
+              </button>
+              <button type="button" class="booth-chip" data-layout="strip">
+                Photo Strip (3 Foto)
+              </button>
+            </div>
+          </div>
+
+          <div class="booth-control-group">
+            <span class="booth-label">Tema Bingkai</span>
+            <div class="booth-pill-row" id="booth-frame-row">
+              <button type="button" class="booth-chip active" data-frame="paper">Warm Paper</button>
+              <button type="button" class="booth-chip" data-frame="darkroom">Darkroom</button>
+              <button type="button" class="booth-chip" data-frame="film">Film 35mm</button>
+              <button type="button" class="booth-chip" data-frame="grad">Wisuda</button>
+            </div>
+          </div>
+
+          <div class="booth-control-group">
+            <span class="booth-label">Timer Jepret</span>
+            <div class="booth-pill-row" id="booth-timer-row">
+              <button type="button" class="booth-chip active" data-timer="3">3 Detik</button>
+              <button type="button" class="booth-chip" data-timer="0">Instan</button>
+            </div>
+          </div>
+
+          <div class="booth-control-group">
+            <label class="booth-label" for="booth-caption-input">Caption di Bawah Foto</label>
+            <input
+              type="text"
+              id="booth-caption-input"
+              class="booth-caption-input"
+              maxlength="46"
+              placeholder="We're Multimedia, We Are Family."
+              autocomplete="off"
+            />
+          </div>
+
+          <p class="booth-hint-note" id="booth-hint-note">
+            Tips: Di mode Photo Strip, kamera otomatis memotret 3 kali berurutan (atau pilih hingga 3 foto lewat Unggah Foto).
+          </p>
+        </aside>
       </div>
     </div>
 

@@ -634,8 +634,25 @@ document.addEventListener("DOMContentLoaded", () => {
   const memberModalPrev = document.getElementById("member-modal-prev");
   const memberModalNext = document.getElementById("member-modal-next");
 
+  const memberDownloadCardBtn = document.getElementById("member-download-card");
+  const memberDlLabel = document.getElementById("member-dl-label");
+  const memberDlStatus = document.getElementById("member-dl-status");
+  const memberOpenBoothBtn = document.getElementById("member-open-booth");
+  const memberTplPills = document.querySelectorAll(".tpl-pill");
+  const photoboothModal = document.getElementById("photobooth-modal");
+
   let visibleMembersForModal = [];
   let currentMemberIdx = 0;
+  let activeMemberTpl = "paper";
+
+  memberTplPills.forEach((pill) => {
+    pill.addEventListener("click", () => {
+      memberTplPills.forEach((p) => p.classList.remove("active"));
+      pill.classList.add("active");
+      activeMemberTpl = pill.dataset.tpl || "paper";
+      if (memberDlStatus) memberDlStatus.textContent = "";
+    });
+  });
 
   const renderMemberModal = () => {
     const card = visibleMembersForModal[currentMemberIdx];
@@ -651,6 +668,8 @@ document.addEventListener("DOMContentLoaded", () => {
       2,
       "0"
     )} / ${String(visibleMembersForModal.length).padStart(2, "0")}`;
+    if (memberDlStatus) memberDlStatus.textContent = "";
+    if (memberDlLabel) memberDlLabel.textContent = "Unduh Kartu Absen";
   };
 
   const openMemberModal = (clickedCard) => {
@@ -663,7 +682,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const closeMemberModal = () => {
     memberModal.hidden = true;
-    if (lightbox.hidden) document.body.classList.remove("modal-open");
+    if (lightbox.hidden && (!photoboothModal || photoboothModal.hidden)) {
+      document.body.classList.remove("modal-open");
+    }
   };
 
   memberCards.forEach((card) => {
@@ -1106,7 +1127,9 @@ document.addEventListener("DOMContentLoaded", () => {
     lightbox.hidden = true;
     lightboxImg.classList.remove("zoomed");
     updateZoomButton(false);
-    if (memberModal.hidden) document.body.classList.remove("modal-open");
+    if (memberModal.hidden && (!photoboothModal || photoboothModal.hidden)) {
+      document.body.classList.remove("modal-open");
+    }
   };
 
   openLightboxBtn.addEventListener("click", () => openLightbox(currentSlide));
@@ -1191,6 +1214,13 @@ document.addEventListener("DOMContentLoaded", () => {
     if (openingCurtain && !openingCurtain.classList.contains("is-done")) {
       if (e.key === "Escape") closeOpeningCurtain(false);
       else if (e.key === "Enter") closeOpeningCurtain(true);
+      return;
+    }
+
+    if (photoboothModal && !photoboothModal.hidden) {
+      if (e.key === "Escape" && typeof closePhotoboothModal === "function") {
+        closePhotoboothModal();
+      }
       return;
     }
 
@@ -1526,5 +1556,1146 @@ document.addEventListener("DOMContentLoaded", () => {
     window.addEventListener("scroll", requestParallax, { passive: true });
     window.addEventListener("resize", requestParallax, { passive: true });
     updateParallax();
+  }
+
+  /* ========================================
+     10. YEARBOOK CARD TEMPLATE DOWNLOADER & PHOTOBOOTH STUDIO
+     ======================================== */
+  const drawCoverImage = (ctx, source, x, y, w, h, mirror = false) => {
+    const sw = source.videoWidth || source.naturalWidth || source.width;
+    const sh = source.videoHeight || source.naturalHeight || source.height;
+    if (!sw || !sh) return;
+
+    const srcRatio = sw / sh;
+    const dstRatio = w / h;
+    let sx = 0;
+    let sy = 0;
+    let cw = sw;
+    let ch = sh;
+
+    if (srcRatio > dstRatio) {
+      cw = sh * dstRatio;
+      sx = (sw - cw) / 2;
+    } else {
+      ch = sw / dstRatio;
+      sy = (sh - ch) / 2;
+    }
+
+    ctx.save();
+    if (mirror) {
+      ctx.translate(x + w, y);
+      ctx.scale(-1, 1);
+      ctx.drawImage(source, sx, sy, cw, ch, 0, 0, w, h);
+    } else {
+      ctx.drawImage(source, sx, sy, cw, ch, x, y, w, h);
+    }
+    ctx.restore();
+  };
+
+  const drawSprockets = (ctx, w, h, holeColor = "#0a0908") => {
+    const holeW = 24;
+    const holeH = 34;
+    const step = 62;
+    ctx.fillStyle = holeColor;
+    for (let y = 36; y < h - 36; y += step) {
+      ctx.beginPath();
+      ctx.roundRect
+        ? ctx.roundRect(14, y, holeW, holeH, 5)
+        : ctx.rect(14, y, holeW, holeH);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.roundRect
+        ? ctx.roundRect(w - 14 - holeW, y, holeW, holeH, 5)
+        : ctx.rect(w - 14 - holeW, y, holeW, holeH);
+      ctx.fill();
+    }
+  };
+
+  const triggerCanvasDownload = (canvas, filename) => {
+    const dataUrl = canvas.toDataURL("image/png");
+    const link = document.createElement("a");
+    link.href = dataUrl;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+  };
+
+  const loadImageElement = (src) =>
+    new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = reject;
+      img.src = src;
+    });
+
+  // 10A. Member Yearbook Card Template Download
+  const renderMemberYearbookCard = async (card, style = "paper") => {
+    if (document.fonts && document.fonts.ready) {
+      try {
+        await document.fonts.ready;
+      } catch (e) {}
+    }
+
+    const img = await loadImageElement(card.dataset.img);
+    const canvas = document.createElement("canvas");
+    const W = 1080;
+    const H = 1350;
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext("2d");
+
+    const themes = {
+      paper: {
+        bg: "#f7f3eb",
+        surface: "#fcfaf5",
+        ink: "#1f1d1a",
+        muted: "#5d574e",
+        faint: "#8e8679",
+        accent: "#9a7432",
+        line: "rgba(31, 29, 26, 0.14)",
+      },
+      darkroom: {
+        bg: "#131210",
+        surface: "#201e1a",
+        ink: "#f2ece1",
+        muted: "#b3aa9c",
+        faint: "#7b7366",
+        accent: "#d8b772",
+        line: "rgba(242, 236, 225, 0.16)",
+      },
+      film: {
+        bg: "#171513",
+        surface: "#221f1c",
+        ink: "#f4ede1",
+        muted: "#bdb3a3",
+        faint: "#8b8172",
+        accent: "#e59a4c",
+        line: "rgba(244, 237, 225, 0.15)",
+      },
+    };
+    const t = themes[style] || themes.paper;
+    const absenNum = String(card.dataset.absen).padStart(2, "0");
+    const name = card.dataset.name || "Anggota";
+    const role = card.dataset.role || "";
+
+    // Background
+    ctx.fillStyle = t.bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle radial paper warmth
+    const glow = ctx.createRadialGradient(W * 0.5, H * 0.25, 60, W * 0.5, H * 0.5, W * 0.85);
+    glow.addColorStop(0, style === "paper" ? "rgba(255,252,244,0.65)" : "rgba(216,183,114,0.06)");
+    glow.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, W, H);
+
+    if (style === "film") {
+      drawSprockets(ctx, W, H, "#0a0908");
+    } else {
+      ctx.strokeStyle = t.line;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(42, 42, W - 84, H - 84);
+      ctx.strokeStyle = t.accent;
+      ctx.globalAlpha = 0.35;
+      ctx.lineWidth = 1;
+      ctx.strokeRect(54, 54, W - 108, H - 108);
+      ctx.globalAlpha = 1;
+    }
+
+    // Header
+    ctx.textAlign = "center";
+    ctx.fillStyle = t.faint;
+    ctx.font = '500 22px "IBM Plex Mono", monospace';
+    ctx.fillText("MULTIMEDIA 2023  ·  ANGKATAN 16", W / 2, 118);
+
+    ctx.fillStyle = t.accent;
+    ctx.font = '500 25px "IBM Plex Mono", monospace';
+    ctx.fillText(`YEARBOOK PORTRAIT  ·  ABSEN NO. ${absenNum}`, W / 2, 158);
+
+    // Framed Portrait Mat
+    const matX = 165;
+    const matY = 200;
+    const matSize = 750;
+    const pad = 26;
+
+    ctx.save();
+    ctx.shadowColor = "rgba(0, 0, 0, 0.22)";
+    ctx.shadowBlur = 34;
+    ctx.shadowOffsetY = 16;
+    ctx.fillStyle = t.surface;
+    ctx.fillRect(matX, matY, matSize, matSize);
+    ctx.restore();
+
+    ctx.strokeStyle = t.line;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(matX, matY, matSize, matSize);
+
+    drawCoverImage(
+      ctx,
+      img,
+      matX + pad,
+      matY + pad,
+      matSize - pad * 2,
+      matSize - pad * 2,
+      false
+    );
+
+    if (style === "film") {
+      ctx.textAlign = "right";
+      ctx.fillStyle = "rgba(255, 146, 62, 0.88)";
+      ctx.font = '500 24px "IBM Plex Mono", monospace';
+      ctx.fillText("12 · 05 · 26", matX + matSize - pad - 18, matY + matSize - pad - 20);
+      ctx.textAlign = "center";
+    }
+
+    // Member Name & Role
+    ctx.fillStyle = t.ink;
+    ctx.font = '400 74px "Instrument Serif", Georgia, serif';
+    ctx.fillText(name, W / 2, 1052);
+
+    let nextY = 1106;
+    if (role) {
+      ctx.fillStyle = t.accent;
+      ctx.font = 'italic 400 38px "Instrument Serif", Georgia, serif';
+      ctx.fillText(role, W / 2, 1102);
+      nextY = 1146;
+    }
+
+    // Hairline Divider
+    ctx.fillStyle = t.accent;
+    ctx.fillRect(W / 2 - 42, nextY, 84, 2);
+
+    // Quote & Footer
+    ctx.fillStyle = t.muted;
+    ctx.font = 'italic 400 32px "Instrument Serif", Georgia, serif';
+    ctx.fillText("“We’re Multimedia, We Are Family.”", W / 2, nextY + 56);
+
+    ctx.fillStyle = t.faint;
+    ctx.font = '400 20px "IBM Plex Mono", monospace';
+    ctx.fillText("SMK ARIYA METTA  ·  JULI 2023 – 12 MEI 2026", W / 2, H - 76);
+
+    const safeSlug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    triggerCanvasDownload(canvas, `MM2023-Absen-${absenNum}-${safeSlug}-${style}.png`);
+  };
+
+  if (memberDownloadCardBtn) {
+    memberDownloadCardBtn.addEventListener("click", async () => {
+      const card = visibleMembersForModal[currentMemberIdx];
+      if (!card) return;
+      if (memberDlLabel) memberDlLabel.textContent = "Menyiapkan...";
+      if (memberDlStatus) memberDlStatus.textContent = "";
+      try {
+        await renderMemberYearbookCard(card, activeMemberTpl);
+        if (memberDlLabel) memberDlLabel.textContent = "Tersimpan ✓";
+        if (memberDlStatus) {
+          memberDlStatus.textContent = "Kartu absen PNG berhasil diunduh!";
+        }
+        setTimeout(() => {
+          if (memberDlLabel) memberDlLabel.textContent = "Unduh Kartu Absen";
+        }, 2200);
+      } catch (err) {
+        if (memberDlLabel) memberDlLabel.textContent = "Unduh Kartu Absen";
+        if (memberDlStatus) {
+          memberDlStatus.textContent =
+            window.location.protocol === "file:"
+              ? "Buka lewat Live Server / website online untuk mengunduh kartu foto absen."
+              : "Gagal menyiapkan kartu. Coba lagi sebentar.";
+        }
+      }
+    });
+  }
+
+  // 10B. Fullscreen Photobooth Studio
+  let closePhotoboothModal = null;
+
+  if (photoboothModal) {
+    const boothCloseBtn = document.getElementById("booth-close");
+    const boothSwitchCameraBtn = document.getElementById("booth-switch-camera");
+    const boothStatusPill = document.getElementById("booth-status-pill");
+    const boothViewport = document.getElementById("booth-viewport");
+    const boothVideo = document.getElementById("booth-video");
+    const boothLiveCanvas = document.getElementById("booth-live-canvas");
+    const boothCountdown = document.getElementById("booth-countdown");
+    const boothFlash = document.getElementById("booth-flash");
+    const boothShotDots = document.getElementById("booth-shot-dots");
+    const shotDots = boothShotDots
+      ? Array.from(boothShotDots.querySelectorAll(".shot-dot"))
+      : [];
+    const boothIdleOverlay = document.getElementById("booth-idle-overlay");
+    const boothIdleMsg = document.getElementById("booth-idle-msg");
+    const boothStartCameraBtn = document.getElementById("booth-start-camera");
+    const boothUploadIdleBtn = document.getElementById("booth-upload-trigger-idle");
+    const boothResultWrap = document.getElementById("booth-result-wrap");
+    const boothResultCanvas = document.getElementById("booth-result-canvas");
+    const boothLiveBar = document.getElementById("booth-live-bar");
+    const boothResultBar = document.getElementById("booth-result-bar");
+    const boothMirrorBtn = document.getElementById("booth-mirror-btn");
+    const boothCaptureBtn = document.getElementById("booth-capture-btn");
+    const boothCaptureLabel = document.getElementById("booth-capture-label");
+    const boothUploadBtn = document.getElementById("booth-upload-btn");
+    const boothRetakeBtn = document.getElementById("booth-retake-btn");
+    const boothDownloadBtn = document.getElementById("booth-download-btn");
+    const boothFileInput = document.getElementById("booth-file-input");
+    const boothCaptionInput = document.getElementById("booth-caption-input");
+    const boothHintNote = document.getElementById("booth-hint-note");
+
+    const effectBtns = document.querySelectorAll("#booth-effect-grid .booth-chip");
+    const layoutBtns = document.querySelectorAll("#booth-layout-row .booth-chip");
+    const frameBtns = document.querySelectorAll("#booth-frame-row .booth-chip");
+    const timerBtns = document.querySelectorAll("#booth-timer-row .booth-chip");
+
+    const navBoothBtn = document.getElementById("nav-photobooth-btn");
+    const galleryBoothBtn = document.getElementById("gallery-open-booth");
+    const footerBoothBtn = document.getElementById("footer-photobooth-btn");
+
+    const liveCtx = boothLiveCanvas.getContext("2d");
+    const stageOff = document.createElement("canvas");
+    stageOff.width = 720;
+    stageOff.height = 540;
+    const stageOffCtx = stageOff.getContext("2d");
+
+    const pixelOff = document.createElement("canvas");
+    pixelOff.width = 64;
+    pixelOff.height = 48;
+    const pixelOffCtx = pixelOff.getContext("2d");
+
+    const vhsOff = document.createElement("canvas");
+    vhsOff.width = 720;
+    vhsOff.height = 540;
+    const vhsOffCtx = vhsOff.getContext("2d");
+
+    let boothStream = null;
+    let boothRaf = null;
+    let sourceMode = "idle"; // "idle" | "camera" | "image"
+    let uploadedImages = []; // Array of HTMLImageElement
+    let activeEffect = "original";
+    let activeLayout = "polaroid"; // "polaroid" | "strip"
+    let activeFrame = "paper"; // "paper" | "darkroom" | "film" | "grad"
+    let timerSeconds = 3;
+    let isMirrored = true;
+    let isCapturing = false;
+    let isResultView = false;
+    let capturedRawCanvases = [];
+    let captureRunToken = 0;
+
+    const playShutterClick = () => {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        const ac = new AC();
+        const bufferSize = Math.floor(ac.sampleRate * 0.045);
+        const buffer = ac.createBuffer(1, bufferSize, ac.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.28));
+        }
+        const src = ac.createBufferSource();
+        src.buffer = buffer;
+        const gain = ac.createGain();
+        gain.gain.value = 0.22;
+        src.connect(gain);
+        gain.connect(ac.destination);
+        src.start();
+        setTimeout(() => ac.close().catch(() => {}), 150);
+      } catch (e) {}
+    };
+
+    const triggerFlash = () => {
+      boothFlash.classList.remove("is-flashing");
+      void boothFlash.offsetWidth;
+      boothFlash.classList.add("is-flashing");
+      playShutterClick();
+    };
+
+    const setStatus = (txt) => {
+      if (boothStatusPill) boothStatusPill.textContent = txt;
+    };
+
+    const stopCameraStream = () => {
+      if (boothStream) {
+        boothStream.getTracks().forEach((track) => track.stop());
+        boothStream = null;
+      }
+      if (boothVideo) {
+        boothVideo.srcObject = null;
+      }
+    };
+
+    const stopLiveLoop = () => {
+      if (boothRaf) {
+        cancelAnimationFrame(boothRaf);
+        boothRaf = null;
+      }
+    };
+
+    // Apply any of the 8 real-time effects from rawCanvas -> outCtx
+    const applyBoothEffect = (rawCanvas, outCtx, w, h, effect, timeSec = 0) => {
+      outCtx.save();
+      outCtx.clearRect(0, 0, w, h);
+
+      if (effect === "original") {
+        outCtx.drawImage(rawCanvas, 0, 0, w, h);
+      } else if (effect === "film1988") {
+        outCtx.filter = "sepia(0.28) contrast(1.06) saturate(1.12) brightness(1.02)";
+        outCtx.drawImage(rawCanvas, 0, 0, w, h);
+        outCtx.filter = "none";
+
+        // Warm golden hour leak + vignette
+        const leak = outCtx.createRadialGradient(w * 0.14, h * 0.16, 10, w * 0.14, h * 0.16, w * 0.72);
+        leak.addColorStop(0, "rgba(255, 188, 96, 0.24)");
+        leak.addColorStop(1, "rgba(255, 188, 96, 0)");
+        outCtx.fillStyle = leak;
+        outCtx.fillRect(0, 0, w, h);
+
+        const vig = outCtx.createRadialGradient(w / 2, h / 2, w * 0.28, w / 2, h / 2, w * 0.72);
+        vig.addColorStop(0, "rgba(0,0,0,0)");
+        vig.addColorStop(1, "rgba(26, 18, 10, 0.36)");
+        outCtx.fillStyle = vig;
+        outCtx.fillRect(0, 0, w, h);
+      } else if (effect === "bw") {
+        outCtx.filter = "grayscale(1) contrast(1.22) brightness(1.03)";
+        outCtx.drawImage(rawCanvas, 0, 0, w, h);
+        outCtx.filter = "none";
+
+        const vig = outCtx.createRadialGradient(w / 2, h / 2, w * 0.26, w / 2, h / 2, w * 0.74);
+        vig.addColorStop(0, "rgba(0,0,0,0)");
+        vig.addColorStop(1, "rgba(0, 0, 0, 0.42)");
+        outCtx.fillStyle = vig;
+        outCtx.fillRect(0, 0, w, h);
+      } else if (effect === "mirror") {
+        // Funny left-right symmetrical twin mirror
+        const half = Math.floor(w / 2);
+        outCtx.drawImage(rawCanvas, 0, 0, rawCanvas.width / 2, rawCanvas.height, 0, 0, half, h);
+        outCtx.save();
+        outCtx.translate(w, 0);
+        outCtx.scale(-1, 1);
+        outCtx.drawImage(rawCanvas, 0, 0, rawCanvas.width / 2, rawCanvas.height, 0, 0, w - half, h);
+        outCtx.restore();
+      } else if (effect === "pixel") {
+        const pw = 64;
+        const ph = Math.max(36, Math.round((pw * h) / w));
+        if (pixelOff.width !== pw || pixelOff.height !== ph) {
+          pixelOff.width = pw;
+          pixelOff.height = ph;
+        }
+        pixelOffCtx.imageSmoothingEnabled = true;
+        pixelOffCtx.drawImage(rawCanvas, 0, 0, pw, ph);
+        outCtx.imageSmoothingEnabled = false;
+        outCtx.drawImage(pixelOff, 0, 0, pw, ph, 0, 0, w, h);
+        outCtx.imageSmoothingEnabled = true;
+      } else if (effect === "vhs") {
+        // Vintage 90s VHS RGB split + scanlines + camcorder stamp
+        outCtx.filter = "contrast(1.12) saturate(1.18)";
+        outCtx.drawImage(rawCanvas, 0, 0, w, h);
+        outCtx.filter = "none";
+
+        if (vhsOff.width !== w || vhsOff.height !== h) {
+          vhsOff.width = w;
+          vhsOff.height = h;
+        }
+        vhsOffCtx.clearRect(0, 0, w, h);
+        vhsOffCtx.drawImage(rawCanvas, 0, 0, w, h);
+
+        outCtx.save();
+        outCtx.globalAlpha = 0.24;
+        outCtx.globalCompositeOperation = "screen";
+        outCtx.fillStyle = "rgba(255, 45, 70, 0.35)";
+        outCtx.drawImage(vhsOff, 6, 0, w, h);
+        outCtx.drawImage(vhsOff, -6, 1, w, h);
+        outCtx.restore();
+
+        // Scanlines
+        outCtx.fillStyle = "rgba(0, 0, 0, 0.16)";
+        for (let y = 0; y < h; y += 4) {
+          outCtx.fillRect(0, y, w, 1.5);
+        }
+
+        // Camcorder HUD
+        const pad = Math.round(w * 0.04);
+        const fontSize = Math.max(14, Math.round(w * 0.03));
+        outCtx.font = `500 ${fontSize}px "IBM Plex Mono", monospace`;
+        outCtx.fillStyle = "rgba(255, 255, 255, 0.9)";
+        outCtx.shadowColor = "rgba(0,0,0,0.8)";
+        outCtx.shadowBlur = 4;
+        outCtx.textAlign = "left";
+        outCtx.fillText("PLAY ▶", pad, pad + fontSize);
+
+        outCtx.textAlign = "right";
+        outCtx.fillStyle = "#ff5a52";
+        outCtx.fillText("● REC", w - pad, pad + fontSize);
+        outCtx.fillStyle = "rgba(255, 240, 210, 0.92)";
+        outCtx.fillText("12.05.26  MM23", w - pad, h - pad);
+      } else if (effect === "wavy") {
+        // Funny funhouse wavy mirror distortion
+        const strips = 56;
+        const sh = rawCanvas.height / strips;
+        const dh = h / strips;
+        const amp = w * 0.025;
+        outCtx.fillStyle = "#11100e";
+        outCtx.fillRect(0, 0, w, h);
+        for (let i = 0; i < strips; i++) {
+          const offset = Math.sin((i / strips) * Math.PI * 4.5 + timeSec * 4.2) * amp;
+          outCtx.drawImage(
+            rawCanvas,
+            0,
+            i * sh,
+            rawCanvas.width,
+            sh + 1,
+            offset,
+            i * dh,
+            w,
+            dh + 1
+          );
+        }
+      } else if (effect === "pop4") {
+        // Funny 2x2 retro pop-art quad
+        const hw = w / 2;
+        const hh = h / 2;
+        const quads = [
+          { x: 0, y: 0, filter: "sepia(0.45) saturate(1.5) contrast(1.08)", tint: "rgba(216,183,114,0.16)" },
+          { x: hw, y: 0, filter: "hue-rotate(-28deg) saturate(1.4) contrast(1.08)", tint: "rgba(220,120,130,0.15)" },
+          { x: 0, y: hh, filter: "hue-rotate(145deg) saturate(1.15) contrast(1.08)", tint: "rgba(96,170,180,0.16)" },
+          { x: hw, y: hh, filter: "grayscale(1) contrast(1.25)", tint: "rgba(20,18,16,0.08)" },
+        ];
+        quads.forEach((q) => {
+          outCtx.save();
+          outCtx.filter = q.filter;
+          outCtx.drawImage(rawCanvas, q.x, q.y, hw, hh);
+          outCtx.filter = "none";
+          outCtx.fillStyle = q.tint;
+          outCtx.fillRect(q.x, q.y, hw, hh);
+          outCtx.restore();
+        });
+        outCtx.strokeStyle = "rgba(247, 243, 235, 0.72)";
+        outCtx.lineWidth = Math.max(2, Math.round(w * 0.005));
+        outCtx.beginPath();
+        outCtx.moveTo(hw, 0);
+        outCtx.lineTo(hw, h);
+        outCtx.moveTo(0, hh);
+        outCtx.lineTo(w, hh);
+        outCtx.stroke();
+      }
+
+      outCtx.restore();
+    };
+
+    const drawSourceToOffscreen = (src, mirrorFlag) => {
+      stageOffCtx.clearRect(0, 0, stageOff.width, stageOff.height);
+      drawCoverImage(stageOffCtx, src, 0, 0, stageOff.width, stageOff.height, mirrorFlag);
+    };
+
+    const renderLiveFrame = (nowMs = 0) => {
+      if (photoboothModal.hidden || isResultView) {
+        boothRaf = null;
+        return;
+      }
+      const timeSec = nowMs / 1000;
+
+      if (sourceMode === "camera" && boothVideo.readyState >= 2) {
+        drawSourceToOffscreen(boothVideo, isMirrored);
+        applyBoothEffect(
+          stageOff,
+          liveCtx,
+          boothLiveCanvas.width,
+          boothLiveCanvas.height,
+          activeEffect,
+          timeSec
+        );
+      } else if (sourceMode === "image" && uploadedImages.length > 0) {
+        drawSourceToOffscreen(uploadedImages[0], isMirrored);
+        applyBoothEffect(
+          stageOff,
+          liveCtx,
+          boothLiveCanvas.width,
+          boothLiveCanvas.height,
+          activeEffect,
+          timeSec
+        );
+      }
+
+      if (sourceMode === "camera" || (sourceMode === "image" && activeEffect === "wavy")) {
+        boothRaf = requestAnimationFrame(renderLiveFrame);
+      } else {
+        boothRaf = null;
+      }
+    };
+
+    const ensurePreviewRendering = () => {
+      stopLiveLoop();
+      if (sourceMode !== "idle" && !isResultView) {
+        boothRaf = requestAnimationFrame(renderLiveFrame);
+      }
+    };
+
+    const snapshotRawCanvas = (src, mirrorFlag) => {
+      const c = document.createElement("canvas");
+      c.width = 720;
+      c.height = 540;
+      const cx = c.getContext("2d");
+      drawCoverImage(cx, src, 0, 0, c.width, c.height, mirrorFlag);
+      return c;
+    };
+
+    const renderBoothResult = () => {
+      if (!capturedRawCanvases.length) return;
+
+      const isStrip = activeLayout === "strip";
+      const W = isStrip ? 760 : 1080;
+      const H = isStrip ? 1920 : 1350;
+      boothResultCanvas.width = W;
+      boothResultCanvas.height = H;
+      const ctx = boothResultCanvas.getContext("2d");
+
+      const palettes = {
+        paper: {
+          bg: "#f7f3eb",
+          mat: "#fcfaf5",
+          ink: "#1f1d1a",
+          muted: "#5d574e",
+          faint: "#8e8679",
+          accent: "#9a7432",
+          line: "rgba(31, 29, 26, 0.14)",
+        },
+        darkroom: {
+          bg: "#131210",
+          mat: "#201e1a",
+          ink: "#f2ece1",
+          muted: "#b3aa9c",
+          faint: "#7b7366",
+          accent: "#d8b772",
+          line: "rgba(242, 236, 225, 0.16)",
+        },
+        film: {
+          bg: "#171513",
+          mat: "#221f1c",
+          ink: "#f4ede1",
+          muted: "#bdb3a3",
+          faint: "#8b8172",
+          accent: "#e59a4c",
+          line: "rgba(244, 237, 225, 0.14)",
+        },
+        grad: {
+          bg: "#faf5ea",
+          mat: "#ffffff",
+          ink: "#1f1d1a",
+          muted: "#5d574e",
+          faint: "#8e8679",
+          accent: "#b5832e",
+          line: "rgba(181, 131, 46, 0.25)",
+        },
+      };
+      const p = palettes[activeFrame] || palettes.paper;
+      const caption =
+        (boothCaptionInput && boothCaptionInput.value.trim()) ||
+        "We're Multimedia, We Are Family.";
+
+      // Frame Background
+      ctx.fillStyle = p.bg;
+      ctx.fillRect(0, 0, W, H);
+
+      if (activeFrame === "film") {
+        drawSprockets(ctx, W, H, "#0a0908");
+      } else {
+        ctx.strokeStyle = p.line;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(28, 28, W - 56, H - 56);
+      }
+
+      // Festive graduation sparkles & gold confetti for "grad" frame
+      if (activeFrame === "grad") {
+        const dots = [
+          [82, 92, 6], [W - 92, 86, 7], [116, H - 140, 5], [W - 106, H - 118, 6],
+          [W * 0.22, 74, 4], [W * 0.78, 72, 4], [W * 0.16, H - 82, 5], [W * 0.84, H - 86, 5],
+        ];
+        ctx.fillStyle = "rgba(181, 131, 46, 0.35)";
+        dots.forEach(([dx, dy, dr]) => {
+          ctx.beginPath();
+          ctx.arc(dx, dy, dr, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
+
+      // Render photos with chosen funny effect
+      const effectCanvas = document.createElement("canvas");
+
+      if (isStrip) {
+        const photoW = activeFrame === "film" ? 600 : 640;
+        const photoH = Math.round((photoW * 3) / 4);
+        const startX = Math.round((W - photoW) / 2);
+        const topHeaderY = 92;
+
+        ctx.textAlign = "center";
+        ctx.fillStyle = p.accent;
+        ctx.font = '500 20px "IBM Plex Mono", monospace';
+        ctx.fillText(
+          activeFrame === "grad"
+            ? "✦  GRADUATION PHOTOBOOTH  ·  12 MEI 2026  ✦"
+            : "MULTIMEDIA 2023  ·  ANGKATAN 16",
+          W / 2,
+          topHeaderY
+        );
+
+        const startY = 132;
+        const gap = 36;
+        effectCanvas.width = photoW;
+        effectCanvas.height = photoH;
+        const eCtx = effectCanvas.getContext("2d");
+
+        for (let i = 0; i < 3; i++) {
+          const raw = capturedRawCanvases[i % capturedRawCanvases.length];
+          const py = startY + i * (photoH + gap);
+
+          applyBoothEffect(raw, eCtx, photoW, photoH, activeEffect, 1.2 + i * 0.8);
+          ctx.drawImage(effectCanvas, startX, py, photoW, photoH);
+          ctx.strokeStyle = p.line;
+          ctx.lineWidth = 2;
+          ctx.strokeRect(startX, py, photoW, photoH);
+
+          if (activeFrame === "film") {
+            ctx.textAlign = "right";
+            ctx.fillStyle = "rgba(255, 146, 62, 0.85)";
+            ctx.font = '500 18px "IBM Plex Mono", monospace';
+            ctx.fillText(`16${String.fromCharCode(65 + i)} · 12.05.26`, startX + photoW - 14, py + photoH - 14);
+          }
+        }
+
+        const footY = startY + 3 * photoH + 2 * gap + 78;
+        ctx.textAlign = "center";
+        ctx.fillStyle = p.ink;
+        ctx.font = 'italic 400 44px "Instrument Serif", Georgia, serif';
+        ctx.fillText(caption, W / 2, footY);
+
+        ctx.fillStyle = p.accent;
+        ctx.fillRect(W / 2 - 36, footY + 26, 72, 2);
+
+        ctx.fillStyle = p.faint;
+        ctx.font = '400 19px "IBM Plex Mono", monospace';
+        ctx.fillText("SMK ARIYA METTA  ·  2023–2026", W / 2, footY + 66);
+      } else {
+        // Polaroid (1 Foto)
+        const photoW = activeFrame === "film" ? 880 : 940;
+        const photoH = Math.round((photoW * 3) / 4);
+        const startX = Math.round((W - photoW) / 2);
+        const startY = 148;
+
+        ctx.textAlign = "center";
+        ctx.fillStyle = p.accent;
+        ctx.font = '500 22px "IBM Plex Mono", monospace';
+        ctx.fillText(
+          activeFrame === "grad"
+            ? "✦  LULUS 12 MEI 2026  ·  ANGKATAN 16  ✦"
+            : "PHOTOBOOTH  ·  MULTIMEDIA 2023",
+          W / 2,
+          98
+        );
+
+        effectCanvas.width = photoW;
+        effectCanvas.height = photoH;
+        const eCtx = effectCanvas.getContext("2d");
+        applyBoothEffect(capturedRawCanvases[0], eCtx, photoW, photoH, activeEffect, 1.4);
+
+        ctx.save();
+        ctx.shadowColor = "rgba(0,0,0,0.18)";
+        ctx.shadowBlur = 28;
+        ctx.shadowOffsetY = 12;
+        ctx.drawImage(effectCanvas, startX, startY, photoW, photoH);
+        ctx.restore();
+
+        ctx.strokeStyle = p.line;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(startX, startY, photoW, photoH);
+
+        if (activeFrame === "film") {
+          ctx.textAlign = "right";
+          ctx.fillStyle = "rgba(255, 146, 62, 0.88)";
+          ctx.font = '500 24px "IBM Plex Mono", monospace';
+          ctx.fillText("12 · 05 · 26", startX + photoW - 20, startY + photoH - 20);
+        }
+
+        const capY = startY + photoH + 148;
+        ctx.textAlign = "center";
+        ctx.fillStyle = p.ink;
+        ctx.font = 'italic 400 62px "Instrument Serif", Georgia, serif';
+        ctx.fillText(caption, W / 2, capY);
+
+        ctx.fillStyle = p.accent;
+        ctx.fillRect(W / 2 - 44, capY + 42, 88, 2);
+
+        ctx.fillStyle = p.faint;
+        ctx.font = '400 22px "IBM Plex Mono", monospace';
+        ctx.fillText("MULTIMEDIA 2023  ·  ANGKATAN 16  ·  SMK ARIYA METTA", W / 2, H - 86);
+      }
+    };
+
+    const showResultScreen = () => {
+      isResultView = true;
+      stopLiveLoop();
+      boothViewport.hidden = true;
+      boothLiveBar.hidden = true;
+      boothResultWrap.hidden = false;
+      boothResultBar.hidden = false;
+      boothShotDots.hidden = true;
+      setStatus("Hasil Siap Diunduh");
+      renderBoothResult();
+    };
+
+    const showLiveScreen = () => {
+      isResultView = false;
+      boothResultWrap.hidden = true;
+      boothResultBar.hidden = true;
+      boothViewport.hidden = false;
+      boothLiveBar.hidden = false;
+      boothShotDots.hidden = activeLayout !== "strip" || sourceMode === "idle";
+      if (boothSwitchCameraBtn) {
+        boothSwitchCameraBtn.hidden = sourceMode !== "image";
+      }
+      shotDots.forEach((d) => d.classList.remove("is-filled"));
+      setStatus(
+        sourceMode === "camera"
+          ? "Kamera Aktif"
+          : sourceMode === "image"
+          ? "Mode Foto"
+          : "Siap Memotret"
+      );
+      ensurePreviewRendering();
+    };
+
+    const runCountdown = (secs, token) =>
+      new Promise((resolve) => {
+        if (secs <= 0) {
+          resolve(true);
+          return;
+        }
+        let rem = secs;
+        boothCountdown.textContent = String(rem);
+        boothCountdown.hidden = false;
+
+        const tick = () => {
+          if (token !== captureRunToken || photoboothModal.hidden) {
+            boothCountdown.hidden = true;
+            resolve(false);
+            return;
+          }
+          rem -= 1;
+          if (rem <= 0) {
+            boothCountdown.hidden = true;
+            resolve(true);
+          } else {
+            boothCountdown.textContent = String(rem);
+            setTimeout(tick, 900);
+          }
+        };
+        setTimeout(tick, 900);
+      });
+
+    const startCaptureFlow = async () => {
+      if (isCapturing || sourceMode === "idle") return;
+      isCapturing = true;
+      const myToken = ++captureRunToken;
+      boothCaptureBtn.disabled = true;
+      capturedRawCanvases = [];
+
+      const totalShots = activeLayout === "strip" ? 3 : 1;
+
+      if (sourceMode === "image") {
+        // Immediate capture from uploaded image(s)
+        triggerFlash();
+        for (let i = 0; i < totalShots; i++) {
+          const img = uploadedImages[i % uploadedImages.length];
+          capturedRawCanvases.push(snapshotRawCanvas(img, isMirrored));
+        }
+        setTimeout(() => {
+          if (myToken !== captureRunToken) return;
+          isCapturing = false;
+          boothCaptureBtn.disabled = false;
+          showResultScreen();
+        }, 260);
+        return;
+      }
+
+      // Live camera capture (1 shot or 3-shot strip sequence)
+      boothShotDots.hidden = totalShots === 1;
+      shotDots.forEach((d) => d.classList.remove("is-filled"));
+
+      for (let shot = 0; shot < totalShots; shot++) {
+        setStatus(
+          totalShots > 1 ? `Foto ${shot + 1} / ${totalShots}` : "Bersiap..."
+        );
+        const ok = await runCountdown(timerSeconds, myToken);
+        if (!ok || myToken !== captureRunToken) {
+          isCapturing = false;
+          boothCaptureBtn.disabled = false;
+          return;
+        }
+        triggerFlash();
+        capturedRawCanvases.push(snapshotRawCanvas(boothVideo, isMirrored));
+        if (shotDots[shot]) shotDots[shot].classList.add("is-filled");
+
+        if (shot < totalShots - 1) {
+          await new Promise((r) => setTimeout(r, 550));
+          if (myToken !== captureRunToken) {
+            isCapturing = false;
+            boothCaptureBtn.disabled = false;
+            return;
+          }
+        }
+      }
+
+      isCapturing = false;
+      boothCaptureBtn.disabled = false;
+      showResultScreen();
+    };
+
+    const startCamera = async () => {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        boothIdleMsg.textContent =
+          "Browser ini belum mendukung akses kamera. Gunakan tombol Unggah Foto untuk tetap mencoba semua efek lucu!";
+        return;
+      }
+      setStatus("Menyalakan Kamera...");
+      try {
+        stopCameraStream();
+        boothStream = await navigator.mediaDevices.getUserMedia({
+          video: {
+            facingMode: "user",
+            width: { ideal: 1280 },
+            height: { ideal: 960 },
+          },
+          audio: false,
+        });
+        boothVideo.srcObject = boothStream;
+        await boothVideo.play();
+        sourceMode = "camera";
+        uploadedImages = [];
+        boothIdleOverlay.hidden = true;
+        boothCaptureBtn.disabled = false;
+        boothCaptureLabel.textContent =
+          activeLayout === "strip" ? "Jepret 3x" : "Jepret";
+        showLiveScreen();
+      } catch (err) {
+        setStatus("Izin Kamera Ditolak");
+        boothIdleMsg.textContent =
+          "Akses kamera tidak diizinkan atau tidak ditemukan. Kamu tetap bisa klik Unggah Foto dari galeri HP/laptop!";
+      }
+    };
+
+    const loadStaticPhotoIntoBooth = async (src, labelNote = "") => {
+      try {
+        const img = await loadImageElement(src);
+        stopCameraStream();
+        sourceMode = "image";
+        uploadedImages = [img];
+        isMirrored = false;
+        boothMirrorBtn.textContent = "Cermin: Off";
+        boothMirrorBtn.setAttribute("aria-pressed", "false");
+        boothIdleOverlay.hidden = true;
+        boothCaptureBtn.disabled = false;
+        boothCaptureLabel.textContent = "Buat Hasil";
+        if (boothCaptionInput) {
+          boothCaptionInput.value = labelNote || "";
+        }
+        showLiveScreen();
+      } catch (e) {}
+    };
+
+    const openPhotoboothModal = (preloadSrc = null, preloadCaption = "") => {
+      closeMobileMenu();
+      photoboothModal.hidden = false;
+      document.body.classList.add("modal-open");
+      if (preloadSrc) {
+        loadStaticPhotoIntoBooth(preloadSrc, preloadCaption);
+      } else if (sourceMode === "idle") {
+        boothIdleOverlay.hidden = false;
+        boothCaptureBtn.disabled = true;
+        showLiveScreen();
+      } else {
+        showLiveScreen();
+      }
+    };
+
+    closePhotoboothModal = () => {
+      captureRunToken++;
+      isCapturing = false;
+      boothCountdown.hidden = true;
+      stopLiveLoop();
+      stopCameraStream();
+      if (sourceMode === "camera") {
+        sourceMode = "idle";
+        boothIdleOverlay.hidden = false;
+        boothCaptureBtn.disabled = true;
+      }
+      photoboothModal.hidden = true;
+      if (memberModal.hidden && lightbox.hidden) {
+        document.body.classList.remove("modal-open");
+      }
+    };
+
+    // Event bindings
+    [navBoothBtn, galleryBoothBtn, footerBoothBtn].forEach((btn) => {
+      if (btn) btn.addEventListener("click", () => openPhotoboothModal());
+    });
+
+    if (memberOpenBoothBtn) {
+      memberOpenBoothBtn.addEventListener("click", () => {
+        const card = visibleMembersForModal[currentMemberIdx];
+        if (!card) return;
+        const absenNum = String(card.dataset.absen).padStart(2, "0");
+        const caption = `${card.dataset.name} · Absen ${absenNum}`;
+        closeMemberModal();
+        openPhotoboothModal(card.dataset.img, caption);
+      });
+    }
+
+    if (boothCloseBtn) {
+      boothCloseBtn.addEventListener("click", closePhotoboothModal);
+    }
+
+    if (boothStartCameraBtn) {
+      boothStartCameraBtn.addEventListener("click", startCamera);
+    }
+    if (boothSwitchCameraBtn) {
+      boothSwitchCameraBtn.addEventListener("click", startCamera);
+    }
+
+    const triggerUploadPicker = () => boothFileInput && boothFileInput.click();
+    if (boothUploadIdleBtn) boothUploadIdleBtn.addEventListener("click", triggerUploadPicker);
+    if (boothUploadBtn) boothUploadBtn.addEventListener("click", triggerUploadPicker);
+
+    if (boothFileInput) {
+      boothFileInput.addEventListener("change", async (e) => {
+        const files = Array.from(e.target.files || []).slice(0, 3);
+        if (!files.length) return;
+
+        const dataUrls = await Promise.all(
+          files.map(
+            (file) =>
+              new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = () => resolve(null);
+                reader.readAsDataURL(file);
+              })
+          )
+        );
+        const imgs = [];
+        for (const url of dataUrls) {
+          if (!url) continue;
+          try {
+            imgs.push(await loadImageElement(url));
+          } catch (err) {}
+        }
+        boothFileInput.value = "";
+        if (!imgs.length) return;
+
+        stopCameraStream();
+        sourceMode = "image";
+        uploadedImages = imgs;
+        isMirrored = false;
+        boothMirrorBtn.textContent = "Cermin: Off";
+        boothMirrorBtn.setAttribute("aria-pressed", "false");
+        boothIdleOverlay.hidden = true;
+        boothCaptureBtn.disabled = false;
+        boothCaptureLabel.textContent = "Buat Hasil";
+
+        if (imgs.length > 1) {
+          // Auto-switch to Strip when 2-3 photos uploaded & show instant result!
+          activeLayout = "strip";
+          layoutBtns.forEach((b) =>
+            b.classList.toggle("active", b.dataset.layout === "strip")
+          );
+          capturedRawCanvases = imgs.map((im) => snapshotRawCanvas(im, false));
+          showResultScreen();
+        } else {
+          showLiveScreen();
+        }
+      });
+    }
+
+    if (boothMirrorBtn) {
+      boothMirrorBtn.addEventListener("click", () => {
+        isMirrored = !isMirrored;
+        boothMirrorBtn.textContent = isMirrored ? "Cermin: On" : "Cermin: Off";
+        boothMirrorBtn.setAttribute("aria-pressed", String(isMirrored));
+        ensurePreviewRendering();
+      });
+    }
+
+    if (boothCaptureBtn) {
+      boothCaptureBtn.addEventListener("click", startCaptureFlow);
+    }
+
+    if (boothRetakeBtn) {
+      boothRetakeBtn.addEventListener("click", () => {
+        showLiveScreen();
+      });
+    }
+
+    if (boothDownloadBtn) {
+      boothDownloadBtn.addEventListener("click", () => {
+        try {
+          triggerCanvasDownload(
+            boothResultCanvas,
+            `MM2023-Photobooth-${activeLayout}-${activeEffect}.png`
+          );
+          setStatus("Berhasil Diunduh ✓");
+        } catch (err) {
+          if (boothHintNote) {
+            boothHintNote.textContent =
+              "Untuk mengunduh foto kelas yang dipreload lewat file lokal, buka lewat Live Server / website online atau gunakan Kamera / Unggah Foto.";
+          }
+        }
+      });
+    }
+
+    effectBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        effectBtns.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeEffect = btn.dataset.effect || "original";
+        if (isResultView) renderBoothResult();
+        else ensurePreviewRendering();
+      });
+    });
+
+    layoutBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        layoutBtns.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeLayout = btn.dataset.layout || "polaroid";
+        boothCaptureLabel.textContent =
+          sourceMode === "image"
+            ? "Buat Hasil"
+            : activeLayout === "strip"
+            ? "Jepret 3x"
+            : "Jepret";
+        boothShotDots.hidden =
+          isResultView || activeLayout !== "strip" || sourceMode === "idle";
+        if (isResultView) renderBoothResult();
+      });
+    });
+
+    frameBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        frameBtns.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeFrame = btn.dataset.frame || "paper";
+        if (isResultView) renderBoothResult();
+      });
+    });
+
+    timerBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        timerBtns.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        timerSeconds = Number(btn.dataset.timer || 0);
+      });
+    });
+
+    if (boothCaptionInput) {
+      boothCaptionInput.addEventListener("input", () => {
+        if (isResultView) renderBoothResult();
+      });
+    }
   }
 });
