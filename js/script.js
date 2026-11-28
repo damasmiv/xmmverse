@@ -3,6 +3,10 @@ document.addEventListener("DOMContentLoaded", () => {
     feather.replace();
   }
 
+  const prefersReducedMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)"
+  ).matches;
+
   /* ========================================
      0. WARM PAPER / DARKROOM THEME TOGGLE
      ======================================== */
@@ -33,10 +37,84 @@ document.addEventListener("DOMContentLoaded", () => {
   applyTheme(htmlEl.getAttribute("data-theme") || "paper", false);
 
   if (themeToggle) {
-    themeToggle.addEventListener("click", () => {
+    let isSwitchingTheme = false;
+
+    themeToggle.addEventListener("click", (e) => {
+      if (isSwitchingTheme) return;
       const next =
         htmlEl.getAttribute("data-theme") === "paper" ? "darkroom" : "paper";
-      applyTheme(next, true);
+
+      if (prefersReducedMotion) {
+        applyTheme(next, true);
+        return;
+      }
+
+      const rect = themeToggle.getBoundingClientRect();
+      const x =
+        e.clientX && e.clientX > 0 ? e.clientX : rect.left + rect.width / 2;
+      const y =
+        e.clientY && e.clientY > 0 ? e.clientY : rect.top + rect.height / 2;
+      const endRadius = Math.hypot(
+        Math.max(x, window.innerWidth - x),
+        Math.max(y, window.innerHeight - y)
+      );
+
+      // Modern circular View Transition (Chrome, Edge, Safari 18+)
+      if (typeof document.startViewTransition === "function") {
+        isSwitchingTheme = true;
+        htmlEl.classList.add("is-theme-transitioning");
+        const transition = document.startViewTransition(() => {
+          applyTheme(next, true);
+        });
+
+        transition.ready
+          .then(() => {
+            document.documentElement.animate(
+              {
+                clipPath: [
+                  `circle(0px at ${x}px ${y}px)`,
+                  `circle(${endRadius}px at ${x}px ${y}px)`,
+                ],
+              },
+              {
+                duration: 680,
+                easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+                pseudoElement: "::view-transition-new(root)",
+              }
+            );
+          })
+          .catch(() => {});
+
+        transition.finished
+          .finally(() => {
+            htmlEl.classList.remove("is-theme-transitioning");
+            isSwitchingTheme = false;
+          })
+          .catch(() => {});
+        return;
+      }
+
+      // Graceful radial veil fallback (Firefox / older Safari)
+      isSwitchingTheme = true;
+      const veil = document.createElement("div");
+      veil.className = "theme-ripple-veil";
+      veil.style.background = next === "darkroom" ? "#131210" : "#f7f3eb";
+      veil.style.clipPath = `circle(0px at ${x}px ${y}px)`;
+      document.body.appendChild(veil);
+
+      requestAnimationFrame(() => {
+        veil.style.clipPath = `circle(${endRadius}px at ${x}px ${y}px)`;
+      });
+
+      setTimeout(() => {
+        applyTheme(next, true);
+        veil.style.opacity = "0";
+      }, 360);
+
+      setTimeout(() => {
+        veil.remove();
+        isSwitchingTheme = false;
+      }, 720);
     });
   }
 
@@ -102,7 +180,7 @@ document.addEventListener("DOMContentLoaded", () => {
      2. GENTLE REVEAL ON SCROLL
      ======================================== */
   const revealEls = document.querySelectorAll(".reveal");
-  if ("IntersectionObserver" in window) {
+  if (!prefersReducedMotion && "IntersectionObserver" in window) {
     const obs = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -120,8 +198,9 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   /* ========================================
-     2B. LIVE TIME-CAPSULE COUNTER
+     2B. LIVE TIME-CAPSULE COUNTER + COUNT-UP ON SCROLL
      ======================================== */
+  const timeCapsuleEl = document.querySelector(".time-capsule");
   const daysSinceStartEl = document.getElementById("days-since-start");
   const clockSinceStartEl = document.getElementById("clock-since-start");
   const daysSinceGradEl = document.getElementById("days-since-grad");
@@ -135,12 +214,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const formatBreakdown = (diffMs) => {
       const totalSec = Math.max(0, Math.floor(diffMs / 1000));
-      const days = Math.floor(totalSec / 86400);
+      const daysNum = Math.floor(totalSec / 86400);
       const hrs = Math.floor((totalSec % 86400) / 3600);
       const mins = Math.floor((totalSec % 3600) / 60);
       const secs = totalSec % 60;
       return {
-        days: days.toLocaleString("id-ID"),
+        daysNum,
+        days: daysNum.toLocaleString("id-ID"),
         clock: `${String(hrs).padStart(2, "0")}j : ${String(mins).padStart(
           2,
           "0"
@@ -148,32 +228,94 @@ document.addEventListener("DOMContentLoaded", () => {
       };
     };
 
-    const updateTimeCapsule = () => {
+    const getSnapshot = () => {
       const now = Date.now();
       const sinceStart = formatBreakdown(now - startTs);
-      daysSinceStartEl.textContent = sinceStart.days;
-      if (clockSinceStartEl) clockSinceStartEl.textContent = sinceStart.clock;
-
       const gradDiff = now - gradTs;
-      if (gradDiff >= 0) {
-        if (gradCounterLabelEl) {
-          gradCounterLabelEl.textContent = "Sejak resmi lulus · 12 Mei 2026";
-        }
-        const sinceGrad = formatBreakdown(gradDiff);
-        daysSinceGradEl.textContent = sinceGrad.days;
-        if (clockSinceGradEl) clockSinceGradEl.textContent = sinceGrad.clock;
-      } else {
-        if (gradCounterLabelEl) {
-          gradCounterLabelEl.textContent = "Menuju kelulusan · 12 Mei 2026";
-        }
-        const untilGrad = formatBreakdown(Math.abs(gradDiff));
-        daysSinceGradEl.textContent = untilGrad.days;
-        if (clockSinceGradEl) clockSinceGradEl.textContent = untilGrad.clock;
+      const gradInfo = formatBreakdown(Math.abs(gradDiff));
+      return { sinceStart, gradDiff, gradInfo };
+    };
+
+    let countUpStarted = false;
+    let isCountingUp = false;
+    const canAnimateCountUp =
+      !prefersReducedMotion && "IntersectionObserver" in window && timeCapsuleEl;
+
+    const updateTimeCapsule = (skipDays = false) => {
+      const { sinceStart, gradDiff, gradInfo } = getSnapshot();
+
+      if (!skipDays) {
+        daysSinceStartEl.textContent = sinceStart.days;
+        daysSinceGradEl.textContent = gradInfo.days;
+      }
+      if (clockSinceStartEl) clockSinceStartEl.textContent = sinceStart.clock;
+      if (clockSinceGradEl) clockSinceGradEl.textContent = gradInfo.clock;
+
+      if (gradCounterLabelEl) {
+        gradCounterLabelEl.textContent =
+          gradDiff >= 0
+            ? "Sejak resmi lulus · 12 Mei 2026"
+            : "Menuju kelulusan · 12 Mei 2026";
       }
     };
 
-    updateTimeCapsule();
-    setInterval(updateTimeCapsule, 1000);
+    const runCountUp = () => {
+      if (countUpStarted) return;
+      countUpStarted = true;
+      isCountingUp = true;
+
+      const { sinceStart, gradInfo } = getSnapshot();
+      const targetStart = sinceStart.daysNum;
+      const targetGrad = gradInfo.daysNum;
+      const duration = 1350;
+      const t0 = performance.now();
+
+      const step = (now) => {
+        const p = Math.min(1, (now - t0) / duration);
+        const eased = 1 - Math.pow(1 - p, 4);
+
+        daysSinceStartEl.textContent = Math.round(
+          targetStart * eased
+        ).toLocaleString("id-ID");
+        daysSinceGradEl.textContent = Math.round(
+          targetGrad * eased
+        ).toLocaleString("id-ID");
+
+        if (p < 1) {
+          requestAnimationFrame(step);
+        } else {
+          isCountingUp = false;
+          updateTimeCapsule(false);
+        }
+      };
+
+      requestAnimationFrame(step);
+    };
+
+    if (canAnimateCountUp) {
+      daysSinceStartEl.textContent = "0";
+      daysSinceGradEl.textContent = "0";
+      updateTimeCapsule(true);
+
+      const capsuleObs = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              runCountUp();
+              capsuleObs.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.25 }
+      );
+      capsuleObs.observe(timeCapsuleEl);
+    } else {
+      updateTimeCapsule(false);
+    }
+
+    setInterval(() => {
+      updateTimeCapsule(canAnimateCountUp && (!countUpStarted || isCountingUp));
+    }, 1000);
   }
 
   /* ========================================
@@ -718,10 +860,32 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   };
 
-  const goToSlide = (idx, animate = true) => {
+  const spotlightCaptionEl = document.querySelector(".projector-caption");
+  let slideSwitchTimer = null;
+  let slideEnterTimer = null;
+  let shutterTimer = null;
+
+  const clearProjectorTransition = () => {
+    clearTimeout(slideSwitchTimer);
+    clearTimeout(slideEnterTimer);
+    clearTimeout(shutterTimer);
+    spotlightImg.classList.remove("is-switching");
+    spotlightClickZoom.classList.remove(
+      "is-exiting-next",
+      "is-exiting-prev",
+      "is-entering-next",
+      "is-entering-prev"
+    );
+    spotlightStage.classList.remove("is-shuttering");
+    if (spotlightCaptionEl) spotlightCaptionEl.classList.remove("is-updating");
+  };
+
+  const goToSlide = (idx, animate = true, dir = 0) => {
+    const prevSlide = currentSlide;
     currentSlide = (idx + memoriesData.length) % memoriesData.length;
     const mem = memoriesData[currentSlide];
     const counterText = `${mem.num} / ${memoriesData.length}`;
+    const direction = dir !== 0 ? dir : idx < prevSlide ? -1 : 1;
 
     galleryCounter.textContent = counterText;
     spotlightCaptionIndex.textContent = mem.label;
@@ -729,14 +893,67 @@ document.addEventListener("DOMContentLoaded", () => {
     spotlightDownload.href = mem.src;
     spotlightDownload.download = mem.downloadName;
 
-    if (animate) {
+    clearProjectorTransition();
+
+    if (animate && !prefersReducedMotion) {
+      const exitClass = direction >= 0 ? "is-exiting-next" : "is-exiting-prev";
+      const enterClass =
+        direction >= 0 ? "is-entering-next" : "is-entering-prev";
+
+      // Trigger brief analog shutter veil + directional slide out
+      void spotlightStage.offsetWidth;
+      spotlightStage.classList.add("is-shuttering");
+      spotlightClickZoom.classList.add(exitClass);
       spotlightImg.classList.add("is-switching");
-      setTimeout(() => {
-        spotlightImg.src = mem.src;
-        spotlightImg.alt = mem.note;
+
+      if (spotlightCaptionEl) {
+        void spotlightCaptionEl.offsetWidth;
+        spotlightCaptionEl.classList.add("is-updating");
+      }
+
+      slideSwitchTimer = setTimeout(() => {
+        const revealNewSlide = () => {
+          spotlightClickZoom.classList.remove(exitClass);
+          spotlightImg.classList.remove("is-switching");
+          // Restart Ken Burns gently on the fresh frame
+          spotlightImg.style.animation = "none";
+          void spotlightImg.offsetWidth;
+          spotlightImg.style.animation = "";
+
+          spotlightClickZoom.classList.add(enterClass);
+          slideEnterTimer = setTimeout(() => {
+            spotlightClickZoom.classList.remove(enterClass);
+            if (spotlightCaptionEl) {
+              spotlightCaptionEl.classList.remove("is-updating");
+            }
+          }, 400);
+        };
+
         spotlightBackdrop.src = mem.thumb;
-        spotlightImg.classList.remove("is-switching");
-      }, 180);
+        spotlightImg.alt = mem.note;
+
+        if (spotlightImg.getAttribute("src") === mem.src) {
+          revealNewSlide();
+        } else {
+          let revealed = false;
+          const finish = () => {
+            if (revealed) return;
+            revealed = true;
+            spotlightImg.onload = null;
+            spotlightImg.onerror = null;
+            revealNewSlide();
+          };
+          spotlightImg.onload = finish;
+          spotlightImg.onerror = finish;
+          spotlightImg.src = mem.src;
+          if (spotlightImg.complete) finish();
+          else setTimeout(finish, 160);
+        }
+      }, 165);
+
+      shutterTimer = setTimeout(() => {
+        spotlightStage.classList.remove("is-shuttering");
+      }, 450);
     } else {
       spotlightImg.src = mem.src;
       spotlightImg.alt = mem.note;
@@ -819,7 +1036,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }, 60);
 
     autoplayTimer = setTimeout(() => {
-      goToSlide(currentSlide + 1);
+      goToSlide(currentSlide + 1, true, 1);
       if (isAutoplay) restartAutoplayTimer();
     }, SLIDE_DURATION);
   };
@@ -860,12 +1077,12 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   spotlightPrev.addEventListener("click", () => {
-    goToSlide(currentSlide - 1);
+    goToSlide(currentSlide - 1, true, -1);
     if (isAutoplay) restartAutoplayTimer();
   });
 
   spotlightNext.addEventListener("click", () => {
-    goToSlide(currentSlide + 1);
+    goToSlide(currentSlide + 1, true, 1);
     if (isAutoplay) restartAutoplayTimer();
   });
 
@@ -944,11 +1161,11 @@ document.addEventListener("DOMContentLoaded", () => {
   attachSwipe(
     spotlightStage,
     () => {
-      goToSlide(currentSlide + 1);
+      goToSlide(currentSlide + 1, true, 1);
       if (isAutoplay) restartAutoplayTimer();
     },
     () => {
-      goToSlide(currentSlide - 1);
+      goToSlide(currentSlide - 1, true, -1);
       if (isAutoplay) restartAutoplayTimer();
     }
   );
@@ -1010,9 +1227,6 @@ document.addEventListener("DOMContentLoaded", () => {
      6. AMBIENT GOLDEN HOUR DUST & GRADUATION PETALS
      ======================================== */
   const ambientCanvas = document.getElementById("ambient-canvas");
-  const prefersReducedMotion = window.matchMedia(
-    "(prefers-reduced-motion: reduce)"
-  ).matches;
 
   if (ambientCanvas && !prefersReducedMotion) {
     const ctx = ambientCanvas.getContext("2d");
@@ -1165,5 +1379,152 @@ document.addEventListener("DOMContentLoaded", () => {
         tickAmbient();
       }
     });
+  }
+
+  /* ========================================
+     7. PRINTED PHOTO 3D TILT & WARM GLARE (DESKTOP ONLY)
+     ======================================== */
+  const canHoverFine = window.matchMedia(
+    "(hover: hover) and (pointer: fine)"
+  ).matches;
+
+  if (canHoverFine && !prefersReducedMotion) {
+    const attachPhotoTilt = (triggerEl, surfaceEl, maxTilt = 6) => {
+      if (!triggerEl || !surfaceEl) return;
+      let frameId = null;
+      let lastEvent = null;
+
+      const applyTilt = () => {
+        frameId = null;
+        if (!lastEvent) return;
+        const rect = surfaceEl.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return;
+
+        const px = Math.min(
+          1,
+          Math.max(0, (lastEvent.clientX - rect.left) / rect.width)
+        );
+        const py = Math.min(
+          1,
+          Math.max(0, (lastEvent.clientY - rect.top) / rect.height)
+        );
+
+        const rx = (0.5 - py) * maxTilt * 2;
+        const ry = (px - 0.5) * maxTilt * 2;
+
+        surfaceEl.classList.add("is-tilting");
+        surfaceEl.style.transform = `perspective(900px) rotateX(${rx.toFixed(
+          2
+        )}deg) rotateY(${ry.toFixed(2)}deg) translateY(-4px) scale3d(1.01, 1.01, 1.01)`;
+        surfaceEl.style.setProperty("--glare-x", `${(px * 100).toFixed(1)}%`);
+        surfaceEl.style.setProperty("--glare-y", `${(py * 100).toFixed(1)}%`);
+        surfaceEl.style.setProperty("--glare-opacity", "1");
+      };
+
+      const resetTilt = () => {
+        if (frameId) {
+          cancelAnimationFrame(frameId);
+          frameId = null;
+        }
+        lastEvent = null;
+        surfaceEl.classList.remove("is-tilting");
+        surfaceEl.style.transform = "";
+        surfaceEl.style.setProperty("--glare-opacity", "0");
+      };
+
+      triggerEl.addEventListener("mousemove", (e) => {
+        lastEvent = e;
+        if (!frameId) {
+          frameId = requestAnimationFrame(applyTilt);
+        }
+      });
+
+      triggerEl.addEventListener("mouseleave", resetTilt);
+      triggerEl.addEventListener("pointercancel", resetTilt);
+    };
+
+    document.querySelectorAll(".member-card").forEach((card) => {
+      attachPhotoTilt(card, card.querySelector(".member-frame"), 6);
+    });
+
+    document.querySelectorAll(".album-card").forEach((card) => {
+      attachPhotoTilt(card, card.querySelector(".album-mat"), 5.5);
+    });
+
+    const aboutPoster = document.querySelector(".about-poster");
+    if (aboutPoster) {
+      attachPhotoTilt(aboutPoster, aboutPoster.querySelector(".photo-mat"), 3.8);
+    }
+  }
+
+  /* ========================================
+     8. STAGGERED "PHOTO DEVELOP" REVEAL (MEMBERS & ALBUM)
+     ======================================== */
+  const photoRevealCards = document.querySelectorAll(
+    ".member-card, .album-card"
+  );
+
+  if (photoRevealCards.length) {
+    photoRevealCards.forEach((card) => card.classList.add("photo-reveal"));
+
+    if (!prefersReducedMotion && "IntersectionObserver" in window) {
+      const developObs = new IntersectionObserver(
+        (entries) => {
+          const entering = entries.filter((entry) => entry.isIntersecting);
+          entering.forEach((entry, idx) => {
+            const delay = Math.min(idx, 7) * 55;
+            entry.target.style.setProperty("--reveal-delay", `${delay}ms`);
+            entry.target.classList.add("is-developed");
+            developObs.unobserve(entry.target);
+          });
+        },
+        { threshold: 0.08, rootMargin: "0px 0px -24px 0px" }
+      );
+
+      photoRevealCards.forEach((card) => developObs.observe(card));
+    } else {
+      photoRevealCards.forEach((card) => card.classList.add("is-developed"));
+    }
+  }
+
+  /* ========================================
+     9. INNER PHOTO PARALLAX ON SCROLL (HERO & POSTER)
+     ======================================== */
+  const parallaxEls = document.querySelectorAll(".parallax-inner[data-parallax]");
+
+  if (parallaxEls.length && !prefersReducedMotion) {
+    let parallaxRaf = null;
+
+    const updateParallax = () => {
+      parallaxRaf = null;
+      const vh = window.innerHeight || 1;
+      const mobileScale = window.innerWidth < 768 ? 0.55 : 1;
+
+      parallaxEls.forEach((el) => {
+        const container = el.parentElement;
+        if (!container) return;
+        const rect = container.getBoundingClientRect();
+        if (rect.bottom < -80 || rect.top > vh + 80) return;
+
+        const maxShift = (parseFloat(el.dataset.parallax) || 22) * mobileScale;
+        const centerOffset = rect.top + rect.height / 2 - vh / 2;
+        const norm = Math.max(
+          -1,
+          Math.min(1, centerOffset / (vh / 2 + rect.height / 2))
+        );
+        const shiftY = -norm * maxShift;
+        el.style.setProperty("--parallax-y", `${shiftY.toFixed(2)}px`);
+      });
+    };
+
+    const requestParallax = () => {
+      if (!parallaxRaf) {
+        parallaxRaf = requestAnimationFrame(updateParallax);
+      }
+    };
+
+    window.addEventListener("scroll", requestParallax, { passive: true });
+    window.addEventListener("resize", requestParallax, { passive: true });
+    updateParallax();
   }
 });
