@@ -577,6 +577,11 @@ document.addEventListener("DOMContentLoaded", () => {
     { id: 23, w: 1600, h: 1067, note: "Penutup babak Angkatan 16" },
     { id: 24, w: 1600, h: 900, note: "Selfie bareng di koridor sekolah" },
     { id: 25, w: 1600, h: 1200, note: "Rebahan massal di lantai kelas" },
+    { id: 26, w: 1280, h: 720, note: "Bulan Bahasa 2025 SMK Ariya Metta" },
+    { id: 27, w: 1200, h: 1600, note: "Pose kompak di lapangan sekolah" },
+    { id: 28, w: 1600, h: 900, note: "Foto bareng ibu guru di halaman sekolah" },
+    { id: 29, w: 1600, h: 900, note: "Seru-seruan lomba & hadiah bareng kelas" },
+    { id: 30, w: 1600, h: 1377, note: "Hari Batik bersama di SMK Ariya Metta" },
   ];
 
   const memoriesData = rawFrames.map((item, idx) => {
