@@ -1,276 +1,1132 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
   <head>
     <meta charset="UTF-8" />
-   
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>MULTIMEDIA 2023</title>
-    <link rel="shortcut icon" type="image/x-icon" href="img/logoicon2-01.png"/>
+    <meta
+      name="description"
+      content="Multimedia 2023 (Angkatan 16, 2023–2026) — Digital Yearbook, Film Archive, Class Roster, and Mixtape."
+    />
+    <meta name="theme-color" content="#292928" />
+    <title>MULTIMEDIA '23 — ISSUE 16 (2023–2026)</title>
+    <link rel="shortcut icon" type="image/x-icon" href="img/logoicon2-01.png" />
 
-    <!-- Fonts -->
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+    <!-- Typography: Bold Display + Technical Monospace + Handwritten Margin Notes -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=JetBrains+Mono:wght@400;600;700&family=Montserrat:wght@400;500;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
 
-    <!-- icons -->
-
+    <!-- Minimal functional icons -->
     <script src="https://unpkg.com/feather-icons"></script>
-    
-    <!-- Style -->
 
+    <!-- Stylesheet -->
     <link rel="stylesheet" href="css/style.css" />
   </head>
   <body>
-    <!-- Navbar start -->
-    <nav class="navbar">
-    
-      <a href="#" class="navbar-logo">MULTIMEDIA<span>2023</span></a>
+    <!-- Subtle Analog Film Grain Overlay -->
+    <div class="film-grain" aria-hidden="true"></div>
 
-      <div class="navbar-nav">
-        <a href="#home">Home</a>
-        <a href="#about">About us</a>
-        <a href="#members">Members</a>
-        <a href="https://www.instagram.com/xii.mmverse/" target="_blank"> <b>Insta</b></a>
+    <!-- Top Thin Hairline Scroll Meter -->
+    <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
+    <!-- Mobile Drawer Backdrop -->
+    <div class="nav-overlay" id="nav-overlay" aria-hidden="true"></div>
+
+    <!-- Editorial Header Bar -->
+    <header class="navbar" id="navbar">
+      <a href="#home" class="navbar-logo" aria-label="MULTIMEDIA 2023 Home">
+        <span class="logo-code">[16]</span>
+        <span class="logo-text">MULTIMEDIA<em>2023</em></span>
+      </a>
+
+      <nav class="navbar-nav" id="navbar-nav" aria-label="Primary navigation">
+        <a href="#home" class="nav-link active">
+          <span class="nav-idx">00</span> Home
+        </a>
+        <a href="#about" class="nav-link">
+          <span class="nav-idx">01</span> About
+        </a>
+        <a href="#soundtrack" class="nav-link">
+          <span class="nav-idx">02</span> Mixtape
+        </a>
+        <a href="#members" class="nav-link">
+          <span class="nav-idx">03</span> Roster
+        </a>
+        <a href="#memories" class="nav-link">
+          <span class="nav-idx">04</span> Archive
+        </a>
+        <a
+          href="https://www.instagram.com/xii.mmverse/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="nav-link nav-link-ext"
+        >
+          @xii.mmverse &nearr;
+        </a>
+      </nav>
+
+      <div class="navbar-tools">
+        <a
+          href="https://ngl.link/x.mmverse"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="tool-tag"
+          title="Kirim pesan anonim via NGL"
+        >
+          NGL &nearr;
+        </a>
+        <button
+          type="button"
+          class="tool-tag tool-tag-gold"
+          id="nav-tape-btn"
+          title="Buka Mini Player Spotify"
+        >
+          <span class="rec-dot" aria-hidden="true"></span> TAPE
+        </button>
+        <button
+          type="button"
+          class="menu-btn"
+          id="menu-toggle"
+          aria-label="Buka menu navigasi"
+          aria-expanded="false"
+          aria-controls="navbar-nav"
+        >
+          <span>MENU</span>
+          <i data-feather="menu"></i>
+        </button>
       </div>
+    </header>
 
-      <div class="navbar-extra">
-        <a href="https://ngl.link/x.mmverse" target="_blank" id="send"><i data-feather="send"></i></a>
-        <a href="#memories" id="activity"><i data-feather="activity"></i></a>
-        <a href="#" id="menu"><i data-feather="menu"></i></a>
-      </div>
-    </nav>
-    <!-- Navbar end -->
-
-    <!-- Hero section start -->
-
-    <section class="hero" id="home">
-      <main class="content">
-        <h1>Welcome to MULTIMEDIA<span>2023</span> Website</h1>
-        <p><b>A website made to keep our memories alive forever.</b></p>
-        <a href="https://open.spotify.com/playlist/5os1EWQNMUFNbuTg2Iga8u?si=i_NEYikKQOy4L5wE4fpY-g&pi=a-RLJ4EanxRqOo" class="cta" target="_blank">Listen to our made up Playlist on <b>Spotify</b>!</a>
-      </main>
-    </section>
-
-    <!-- Hero section end -->
-
-    <!-- About section start -->
-
-    <section id="about" class="about">
-      <h2>Kami<span> Angkatan 16</span> 2023-2026</h2>
-      <h2>About <span>MULTIMEDIA 2023</span></h2>
-      
-      <div class="row">
-        <div class="about-img">
-          <img src="img/about--us.jpg" alt="About us" />
+    <main>
+      <!-- =====================================
+           HERO — CAMERA VIEWFINDER COVER PAGE
+           ===================================== -->
+      <section class="hero" id="home">
+        <!-- Viewfinder Corner Brackets -->
+        <div class="vf-frame" aria-hidden="true">
+          <span class="vf-corner vf-tl"></span>
+          <span class="vf-corner vf-tr"></span>
+          <span class="vf-corner vf-bl"></span>
+          <span class="vf-corner vf-br"></span>
+          <span class="vf-crosshair"></span>
         </div>
-        <div class="content">
-          <h3>Multimedia 2023</h3>
-          <p>
-            Multimedia 2023 adalah kelas yang terdiri dari 22 siswa/siswi yang memiliki mimpi dan cita cita yang besar.
-            Kelas ini berdiri dan terbentuk pada bulan Juli 2023, dan telah lulus pada tanggal 5 Mei 2026, kami telah melalui
-            berbagai macam rintangan, halangan, dan kesulitan. Namun kami tetap solid dan kompak. Meskipun mengalami pergantian Wali Kelas
-            hingga 3 kali kami tetap solid dan menjadi keluarga.
+
+        <div class="hero-inner">
+          <!-- Camera HUD Top Strip -->
+          <div class="hero-hud-top">
+            <div class="hud-group">
+              <span class="hud-rec"><i aria-hidden="true"></i> REC</span>
+              <span>ARCHIVE // GEN 16</span>
+            </div>
+            <div class="hud-group hud-right">
+              <span>SMK ARIYA METTA</span>
+              <span class="hud-sep">/</span>
+              <span>JUL 2023 &mdash; MAY 05, 2026</span>
+            </div>
+          </div>
+
+          <!-- Editorial Cover Headline (Asymmetric Bottom-Anchored) -->
+          <div class="hero-main">
+            <div class="hero-title-block">
+              <p class="hero-handnote">
+                &ldquo;a website made to keep our memories alive forever.&rdquo;
+              </p>
+              <h1>
+                <span class="h1-line">MULTIMEDIA</span>
+                <span class="h1-line h1-year-row">
+                  <span class="h1-year">2023</span>
+                  <span class="h1-stamp">
+                    CLASS OF<br />2023&ndash;2026<br />22 STUDENTS
+                  </span>
+                </span>
+              </h1>
+            </div>
+
+            <div class="hero-bottom-bar">
+              <div class="hero-cta-group">
+                <a href="#memories" class="btn-solid">
+                  <span>OPEN FILM ARCHIVE</span>
+                  <span class="btn-arrow">&rarr;</span>
+                </a>
+                <a href="#soundtrack" class="btn-wire">
+                  <span>PLAY CLASS MIXTAPE</span>
+                  <span class="btn-arrow">&darr;</span>
+                </a>
+              </div>
+
+              <div class="hero-specs">
+                <div><span class="spec-k">ROLL</span> <strong>#16</strong></div>
+                <div><span class="spec-k">CAST</span> <strong>22</strong></div>
+                <div><span class="spec-k">FRAMES</span> <strong>22</strong></div>
+                <div><span class="spec-k">STATUS</span> <strong>GRADUATED</strong></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Editorial Yellow Marquee Strip -->
+      <div class="marquee-band" aria-hidden="true">
+        <div class="marquee-track">
+          <div class="marquee-content">
+            <span>MULTIMEDIA 2023</span>
+            <span class="mx">&times;</span>
+            <span>ANGKATAN 16</span>
+            <span class="mx">&times;</span>
+            <span>22 SISWA / SISWI</span>
+            <span class="mx">&times;</span>
+            <span>JULI 2023 &mdash; 5 MEI 2026</span>
+            <span class="mx">&times;</span>
+            <span>WE&rsquo;RE MULTIMEDIA, WE ARE FAMILY</span>
+            <span class="mx">&times;</span>
+          </div>
+          <div class="marquee-content">
+            <span>MULTIMEDIA 2023</span>
+            <span class="mx">&times;</span>
+            <span>ANGKATAN 16</span>
+            <span class="mx">&times;</span>
+            <span>22 SISWA / SISWI</span>
+            <span class="mx">&times;</span>
+            <span>JULI 2023 &mdash; 5 MEI 2026</span>
+            <span class="mx">&times;</span>
+            <span>WE&rsquo;RE MULTIMEDIA, WE ARE FAMILY</span>
+            <span class="mx">&times;</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- =====================================
+           01 / ABOUT — EDITORIAL ZINE SPREAD
+           ===================================== -->
+      <section id="about" class="section about">
+        <div class="wrap">
+          <div class="chapter-head reveal">
+            <div class="chapter-title-wrap">
+              <span class="chapter-num">01</span>
+              <div>
+                <p class="chapter-kicker">KAMI ANGKATAN 16 &bull; 2023&ndash;2026</p>
+                <h2>About <span>Multimedia 2023</span></h2>
+              </div>
+            </div>
+            <div class="chapter-meta">
+              <span>YEARBOOK ENTRY</span>
+              <span>EST. 07/2023 &mdash; GRAD. 05/05/2026</span>
+            </div>
+          </div>
+
+          <div class="about-spread">
+            <!-- Left: Analog Taped Zine Poster -->
+            <figure class="poster-artifact reveal">
+              <span class="tape-strip tape-top-left" aria-hidden="true"></span>
+              <span class="tape-strip tape-top-right" aria-hidden="true"></span>
+              <div class="poster-paper">
+                <img
+                  src="img/optimized/about-us.jpg"
+                  alt="Poster X Multimedia goes to Bandung TV"
+                  width="1440"
+                  height="1018"
+                  loading="lazy"
+                />
+                <figcaption class="poster-foot">
+                  <span class="poster-code">FIG. 01 // ARTWORK BY MM23</span>
+                  <span class="poster-doodle">Bandung TV &mdash; best trip! &#9733;</span>
+                </figcaption>
+              </div>
+            </figure>
+
+            <!-- Right: Editorial Story + Swiss Hairline Ledger -->
+            <div class="about-editorial reveal">
+              <p class="editorial-lead">
+                Dua puluh dua kepala dengan mimpi besar, tiga tahun cerita, dan
+                satu nama yang bakal selalu kita bawa:
+                <strong>Multimedia 2023</strong>.
+              </p>
+
+              <div class="editorial-body">
+                <p>
+                  Multimedia 2023 adalah kelas yang terdiri dari 22 siswa/siswi
+                  yang memiliki mimpi dan cita-cita yang besar. Kelas ini
+                  berdiri dan terbentuk pada bulan <strong>Juli 2023</strong>,
+                  dan telah lulus pada tanggal <strong>5 Mei 2026</strong>.
+                </p>
+                <p>
+                  Kami telah melalui berbagai macam rintangan, halangan, dan
+                  kesulitan. Namun kami tetap solid dan kompak. Meskipun
+                  mengalami pergantian Wali Kelas hingga <strong>3 kali</strong>,
+                  kami tetap solid dan menjadi keluarga.
+                </p>
+              </div>
+
+              <div class="handwritten-quote">
+                <span>&ldquo;We&rsquo;re Multimedia, We Are Family.&rdquo;</span>
+              </div>
+
+              <!-- Swiss Hairline Spec Ledger (No generic icon boxes) -->
+              <dl class="spec-ledger">
+                <div class="ledger-cell">
+                  <dt>ANGGOTA</dt>
+                  <dd>22 <span>Siswa/i</span></dd>
+                </div>
+                <div class="ledger-cell">
+                  <dt>MASA STUDI</dt>
+                  <dd>3 THN <span>2023&ndash;2026</span></dd>
+                </div>
+                <div class="ledger-cell">
+                  <dt>WALI KELAS</dt>
+                  <dd>3&times; <span>Tetap Solid</span></dd>
+                </div>
+                <div class="ledger-cell">
+                  <dt>LULUS RESMI</dt>
+                  <dd>05 MEI <span>2026</span></dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================
+           02 / SOUNDTRACK — STUDIO MIXTAPE DECK
+           ===================================== -->
+      <section id="soundtrack" class="section section-dark soundtrack">
+        <div class="wrap">
+          <div class="chapter-head reveal">
+            <div class="chapter-title-wrap">
+              <span class="chapter-num">02</span>
+              <div>
+                <p class="chapter-kicker">SIDE A &bull; OFFICIAL CLASS PLAYLIST</p>
+                <h2>Our <span>Mixtape</span></h2>
+              </div>
+            </div>
+            <div class="chapter-meta">
+              <span>FORMAT: SPOTIFY STREAM</span>
+              <span>CAT. NO: MM23-OST-01</span>
+            </div>
+          </div>
+
+          <div class="soundtrack-grid">
+            <div class="liner-notes reveal">
+              <div class="cassette-label">
+                <div class="cassette-label-top">
+                  <span>C-90 // HIGH BIAS</span>
+                  <span>MM2023 SOUNDTRACK</span>
+                </div>
+                <p class="cassette-hand">
+                  lagu-lagu wajib buat nemenin scroll kenangan &#9835;
+                </p>
+              </div>
+
+              <p class="liner-copy">
+                Playlist racikan anak-anak Multimedia 2023. Putar langsung dari
+                deck di samping atau keluarkan <strong>Mini Tape</strong> di
+                pojok layar biar musiknya tetap nemenin pas lo buka galeri dan
+                daftar anggota.
+              </p>
+
+              <div class="liner-actions">
+                <a
+                  href="https://open.spotify.com/playlist/5os1EWQNMUFNbuTg2Iga8u?si=i_NEYikKQOy4L5wE4fpY-g&pi=a-RLJ4EanxRqOo"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn-solid"
+                >
+                  <span>OPEN ON SPOTIFY</span>
+                  <span class="btn-arrow">&nearr;</span>
+                </a>
+                <button
+                  type="button"
+                  class="btn-wire"
+                  id="open-floating-player"
+                >
+                  <span>DOCK MINI TAPE</span>
+                  <span class="btn-arrow">&#9834;</span>
+                </button>
+              </div>
+
+              <p class="liner-footnote">
+                * Login akun Spotify di browser untuk pemutaran lagu penuh;
+                tanpa login, Spotify memutar preview 30 detik.
+              </p>
+            </div>
+
+            <div class="studio-deck reveal">
+              <div class="deck-bar">
+                <span class="deck-status">
+                  <i class="eq-bars" aria-hidden="true">
+                    <b></b><b></b><b></b>
+                  </i>
+                  DECK A // SPOTIFY EMBED
+                </span>
+                <span class="deck-code">44.1 kHz STEREO</span>
+              </div>
+              <div class="deck-slot">
+                <iframe
+                  title="Multimedia 2023 Spotify Playlist"
+                  src="https://open.spotify.com/embed/playlist/5os1EWQNMUFNbuTg2Iga8u?utm_source=generator&theme=0"
+                  width="100%"
+                  height="352"
+                  frameborder="0"
+                  allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+                  loading="lazy"
+                ></iframe>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================
+           03 / MEMBERS — YEARBOOK ROSTER & INDEX
+           ===================================== -->
+      <section id="members" class="section members">
+        <div class="wrap">
+          <div class="chapter-head reveal">
+            <div class="chapter-title-wrap">
+              <span class="chapter-num">03</span>
+              <div>
+                <p class="chapter-kicker">CAST &amp; CREW &bull; 22 STUDENTS</p>
+                <h2>MM2023 <span>Roster</span></h2>
+              </div>
+            </div>
+            <div class="chapter-meta">
+              <span>ABSEN 01&ndash;22</span>
+              <span>CLICK ENTRY FOR PASS</span>
+            </div>
+          </div>
+
+          <!-- Sharp Editorial Control Strip -->
+          <div class="roster-bar reveal">
+            <div class="roster-search">
+              <span class="search-prefix">FIND://</span>
+              <input
+                type="text"
+                id="member-search"
+                placeholder="nama, jabatan, atau no. absen..."
+                autocomplete="off"
+                aria-label="Cari anggota kelas"
+              />
+              <button
+                type="button"
+                class="search-clear"
+                id="member-search-clear"
+                aria-label="Hapus pencarian"
+                hidden
+              >
+                [CLR]
+              </button>
+            </div>
+
+            <div class="roster-controls">
+              <div class="seg-group" role="group" aria-label="Filter anggota">
+                <button type="button" class="seg-btn filter-btn active" data-filter="all">
+                  ALL [22]
+                </button>
+                <button type="button" class="seg-btn filter-btn" data-filter="officers">
+                  PENGURUS [07]
+                </button>
+              </div>
+
+              <button type="button" class="seg-btn" id="member-sort" data-sort="absen">
+                SORT: ABSEN
+              </button>
+
+              <div class="seg-group" role="tablist" aria-label="Mode tampilan roster">
+                <button
+                  type="button"
+                  class="seg-btn roster-view-btn active"
+                  data-roster-view="cards"
+                  role="tab"
+                  aria-selected="true"
+                >
+                  PRINTS
+                </button>
+                <button
+                  type="button"
+                  class="seg-btn roster-view-btn"
+                  data-roster-view="index"
+                  role="tab"
+                  aria-selected="false"
+                >
+                  INDEX
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="roster-status-line">
+            <span id="members-count">SHOWING 22 / 22 SUBJECTS</span>
+            <span class="roster-hint">Klik foto atau nama untuk detail</span>
+          </div>
+
+          <!-- VIEW A: Tactile Yearbook Print Cards -->
+          <div class="members-grid" id="members-grid">
+            <article class="member-card" data-absen="1" data-name="Agga Dipo" data-role="" data-officer="false" data-img="img/members/dipo.jpg" tabindex="0">
+              <div class="member-photo-box">
+                <img src="img/members/dipo.jpg" alt="Agga Dipo" width="300" height="300" loading="lazy" />
+                <span class="photo-code">NO.01</span>
+              </div>
+              <div class="member-meta">
+                <h3 class="member-name">Agga Dipo</h3>
+                <span class="member-sub">ABSEN 01</span>
+              </div>
+            </article>
+
+            <article class="member-card" data-absen="2" data-name="Aldo Serena" data-role="" data-officer="false" data-img="img/members/kode.jpg" tabindex="0">
+              <div class="member-photo-box">
+                <img src="img/members/kode.jpg" alt="Aldo Serena" width="300" height="300" loading="lazy" />
+                <span class="photo-code">NO.02</span>
+              </div>
+              <div class="member-meta">
+                <h3 class="member-name">Aldo Serena</h3>
+                <span class="member-sub">ABSEN 02</span>
+              </div>
+            </article>
+
+            <article class="member-card" data-absen="3" data-name="Aldo Winata" data-role="" data-officer="false" data-img="img/members/aldow.jpg" tabindex="0">
+              <div class="member-photo-box">
+                <img src="img/members/aldow.jpg" alt="Aldo Winata" width="300" height="300" loading="lazy" />
+                <span class="photo-code">NO.03</span>
+              </div>
+              <div class="member-meta">
+                <h3 class="member-name">Aldo Winata</h3>
+                <span class="member-sub">ABSEN 03</span>
+              </div>
+            </article>
+
+            <article class="member-card" data-absen="4" data-name="Angelia" data-role="" data-officer="false" data-img="img/members/angel.jpg" tabindex="0">
+              <div class="member-photo-box">
+                <img src="img/members/angel.jpg" alt="Angelia" width="300" height="300" loading="lazy" />
+                <span class="photo-code">NO.04</span>
+              </div>
+              <div class="member-meta">
+                <h3 class="member-name">Angelia</h3>
+                <span class="member-sub">ABSEN 04</span>
+              </div>
+            </article>
+
+            <article class="member-card" data-absen="5" data-name="Beryl" data-role="" data-officer="false" data-img="img/members/beril.jpg" tabindex="0">
+              <div class="member-photo-box">
+                <img src="img/members/beril.jpg" alt="Beryl" width="300" height="300" loading="lazy" />
+                <span class="photo-code">NO.05</span>
+              </div>
+              <div class="member-meta">
+                <h3 class="member-name">Beryl</h3>
+                <span class="member-sub">ABSEN 05</span>
+              </div>
+            </article>
+
+            <article class="member-card is-officer" data-absen="6" data-name="Derian Antolin" data-role="Vice Chairman of the Class" data-officer="true" data-img="img/members/derian.jpg" tabindex="0">
+              <div class="member-photo-box">
+                <img src="img/members/derian.jpg" alt="Derian Antolin" width="300" height="300" loading="lazy" />
+                <span class="photo-code">NO.06</span>
+              </div>
+              <div class="member-meta">
+                <h3 class="member-name">Derian Antolin</h3>
+                <span class="member-sub">ABSEN 06</span>
+                <span class="role-stamp">VICE CHAIRMAN</span>
+              </div>
+            </article>
+
+            <article class="member-card is-officer" data-absen="7" data-name="Dhamma Putta" data-role="Creative Team" data-officer="true" data-img="img/members/gwe.jpg" tabindex="0">
+              <div class="member-photo-box">
+                <img src="img/members/gwe.jpg" alt="Dhamma Putta" width="300" height="300" loading="lazy" />
+                <span class="photo-code">NO.07</span>
+              </div>
+              <div class="member-meta">
+                <h3 class="member-name">Dhamma Putta</h3>
+                <span class="member-sub">ABSEN 07</span>
+                <span class="role-stamp">CREATIVE TEAM</span>
+              </div>
+            </article>
+
+            <article class="member-card" data-absen="8" data-name="Egan" data-role="" data-officer="false" data-img="img/members/gerung.jpg" tabindex="0">
+              <div class="member-photo-box">
+                <img src="img/members/gerung.jpg" alt="Egan" width="300" height="300" loading="lazy" />
+                <span class="photo-code">NO.08</span>
+              </div>
+              <div class="member-meta">
+                <h3 class="member-name">Egan</h3>
+                <span class="member-sub">ABSEN 08</span>
+              </div>
+            </article>
+
+            <article class="member-card" data-absen="9" data-name="Excel" data-role="" data-officer="false" data-img="img/members/excel.jpg" tabindex="0">
+              <div class="member-photo-box">
+                <img src="img/members/excel.jpg" alt="Excel" width="300" height="300" loading="lazy" />
+                <span class="photo-code">NO.09</span>
+              </div>
+              <div class="member-meta">
+                <h3 class="member-name">Excel</h3>
+                <span class="member-sub">ABSEN 09</span>
+              </div>
+            </article>
+
+            <article class="member-card" data-absen="10" data-name="Hansen Christian" data-role="" data-officer="false" data-img="img/members/angsen.jpg" tabindex="0">
+              <div class="member-photo-box">
+                <img src="img/members/angsen.jpg" alt="Hansen Christian" width="300" height="300" loading="lazy" />
+                <span class="photo-code">NO.10</span>
+              </div>
+              <div class="member-meta">
+                <h3 class="member-name">Hansen Christian</h3>
+                <span class="member-sub">ABSEN 10</span>
+              </div>
+            </article>
+
+            <article class="member-card" data-absen="11" data-name="Hernandes" data-role="" data-officer="false" data-img="img/members/nandes.jpg" tabindex="0">
+              <div class="member-photo-box">
+                <img src="img/members/nandes.jpg" alt="Hernandes" width="300" height="300" loading="lazy" />
+                <span class="photo-code">NO.11</span>
+              </div>
+              <div class="member-meta">
+                <h3 class="member-name">Hernandes</h3>
+                <span class="member-sub">ABSEN 11</span>
+              </div>
+            </article>
+
+            <article class="member-card is-officer" data-absen="12" data-name="Laura Olivia" data-role="Treasurer" data-officer="true" data-img="img/members/olip.jpg" tabindex="0">
+              <div class="member-photo-box">
+                <img src="img/members/olip.jpg" alt="Laura Olivia" width="300" height="300" loading="lazy" />
+                <span class="photo-code">NO.12</span>
+              </div>
+              <div class="member-meta">
+                <h3 class="member-name">Laura Olivia</h3>
+                <span class="member-sub">ABSEN 12</span>
+                <span class="role-stamp">TREASURER</span>
+              </div>
+            </article>
+
+            <article class="member-card" data-absen="13" data-name="Laurentsia Erwanto" data-role="" data-officer="false" data-img="img/members/lauren.jpg" tabindex="0">
+              <div class="member-photo-box">
+                <img src="img/members/lauren.jpg" alt="Laurentsia Erwanto" width="300" height="300" loading="lazy" />
+                <span class="photo-code">NO.13</span>
+              </div>
+              <div class="member-meta">
+                <h3 class="member-name">Laurentsia Erwanto</h3>
+                <span class="member-sub">ABSEN 13</span>
+              </div>
+            </article>
+
+            <article class="member-card is-officer is-chairman" data-absen="14" data-name="Lucky Che" data-role="Chairman of the Class" data-officer="true" data-img="img/members/luki.jpg" tabindex="0">
+              <div class="member-photo-box">
+                <img src="img/members/luki.jpg" alt="Lucky Che" width="300" height="300" loading="lazy" />
+                <span class="photo-code">NO.14</span>
+              </div>
+              <div class="member-meta">
+                <h3 class="member-name">Lucky Che</h3>
+                <span class="member-sub">ABSEN 14</span>
+                <span class="role-stamp role-stamp-solid">CHAIRMAN</span>
+              </div>
+            </article>
+
+            <article class="member-card is-officer" data-absen="15" data-name="Marvel Allinskie" data-role="Secretary (2)" data-officer="true" data-img="img/members/marvel.jpg" tabindex="0">
+              <div class="member-photo-box">
+                <img src="img/members/marvel.jpg" alt="Marvel Allinskie" width="300" height="300" loading="lazy" />
+                <span class="photo-code">NO.15</span>
+              </div>
+              <div class="member-meta">
+                <h3 class="member-name">Marvel Allinskie</h3>
+                <span class="member-sub">ABSEN 15</span>
+                <span class="role-stamp">SECRETARY (2)</span>
+              </div>
+            </article>
+
+            <article class="member-card" data-absen="16" data-name="Marvin" data-role="" data-officer="false" data-img="img/members/marpin.jpg" tabindex="0">
+              <div class="member-photo-box">
+                <img src="img/members/marpin.jpg" alt="Marvin" width="300" height="300" loading="lazy" />
+                <span class="photo-code">NO.16</span>
+              </div>
+              <div class="member-meta">
+                <h3 class="member-name">Marvin</h3>
+                <span class="member-sub">ABSEN 16</span>
+              </div>
+            </article>
+
+            <article class="member-card is-officer" data-absen="17" data-name="Nathanael Richardson" data-role="Treasurer (2)" data-officer="true" data-img="img/members/natan.jpg" tabindex="0">
+              <div class="member-photo-box">
+                <img src="img/members/natan.jpg" alt="Nathanael Richardson" width="300" height="300" loading="lazy" />
+                <span class="photo-code">NO.17</span>
+              </div>
+              <div class="member-meta">
+                <h3 class="member-name">Nathanael Richardson</h3>
+                <span class="member-sub">ABSEN 17</span>
+                <span class="role-stamp">TREASURER (2)</span>
+              </div>
+            </article>
+
+            <article class="member-card" data-absen="18" data-name="Okan Saputra" data-role="" data-officer="false" data-img="img/members/kebo.jpg" tabindex="0">
+              <div class="member-photo-box">
+                <img src="img/members/kebo.jpg" alt="Okan Saputra" width="300" height="300" loading="lazy" />
+                <span class="photo-code">NO.18</span>
+              </div>
+              <div class="member-meta">
+                <h3 class="member-name">Okan Saputra</h3>
+                <span class="member-sub">ABSEN 18</span>
+              </div>
+            </article>
+
+            <article class="member-card" data-absen="19" data-name="Olic" data-role="" data-officer="false" data-img="img/members/olik.jpg" tabindex="0">
+              <div class="member-photo-box">
+                <img src="img/members/olik.jpg" alt="Olic" width="300" height="300" loading="lazy" />
+                <span class="photo-code">NO.19</span>
+              </div>
+              <div class="member-meta">
+                <h3 class="member-name">Olic</h3>
+                <span class="member-sub">ABSEN 19</span>
+              </div>
+            </article>
+
+            <article class="member-card" data-absen="20" data-name="Rachel" data-role="" data-officer="false" data-img="img/members/racel.jpg" tabindex="0">
+              <div class="member-photo-box">
+                <img src="img/members/racel.jpg" alt="Rachel" width="300" height="300" loading="lazy" />
+                <span class="photo-code">NO.20</span>
+              </div>
+              <div class="member-meta">
+                <h3 class="member-name">Rachel</h3>
+                <span class="member-sub">ABSEN 20</span>
+              </div>
+            </article>
+
+            <article class="member-card" data-absen="21" data-name="Steven Triadi" data-role="" data-officer="false" data-img="img/members/mpeng.jpg" tabindex="0">
+              <div class="member-photo-box">
+                <img src="img/members/mpeng.jpg" alt="Steven Triadi" width="300" height="300" loading="lazy" />
+                <span class="photo-code">NO.21</span>
+              </div>
+              <div class="member-meta">
+                <h3 class="member-name">Steven Triadi</h3>
+                <span class="member-sub">ABSEN 21</span>
+              </div>
+            </article>
+
+            <article class="member-card is-officer" data-absen="22" data-name="Virni Sadina Wijaya" data-role="Secretary" data-officer="true" data-img="img/members/pirni.jpg" tabindex="0">
+              <div class="member-photo-box">
+                <img src="img/members/pirni.jpg" alt="Virni Sadina Wijaya" width="300" height="300" loading="lazy" />
+                <span class="photo-code">NO.22</span>
+              </div>
+              <div class="member-meta">
+                <h3 class="member-name">Virni Sadina Wijaya</h3>
+                <span class="member-sub">ABSEN 22</span>
+                <span class="role-stamp">SECRETARY</span>
+              </div>
+            </article>
+          </div>
+
+          <!-- VIEW B: Swiss Editorial Directory Index + Sticky Hover Preview -->
+          <div class="roster-index-layout" id="members-index-wrap" hidden>
+            <div class="roster-index-list" id="roster-index-list"></div>
+            <aside class="roster-index-preview" aria-label="Preview foto anggota">
+              <div class="preview-card-sticky">
+                <div class="preview-vf-box">
+                  <img src="img/members/dipo.jpg" alt="Agga Dipo" id="roster-preview-img" />
+                </div>
+                <div class="preview-meta">
+                  <span class="preview-code" id="roster-preview-code">ABSEN // 01</span>
+                  <strong id="roster-preview-name">Agga Dipo</strong>
+                  <span class="preview-role" id="roster-preview-role">MM2023 MEMBER</span>
+                </div>
+              </div>
+            </aside>
+          </div>
+
+          <div class="members-empty" id="members-empty" hidden>
+            <p>NO MATCHING SUBJECT // Coba kata kunci atau nomor absen lain.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================
+           04 / ARCHIVE — 35MM FILM + CONTACT SHEET + SCRAPBOOK
+           ===================================== -->
+      <section id="memories" class="section section-dark memories">
+        <div class="wrap">
+          <div class="chapter-head reveal">
+            <div class="chapter-title-wrap">
+              <span class="chapter-num">04</span>
+              <div>
+                <p class="chapter-kicker">ROLL #16 &bull; 22 EXPOSURES</p>
+                <h2>Memories <span>Archive</span></h2>
+              </div>
+            </div>
+            <div class="chapter-meta">
+              <span>MM23 400TX FILM</span>
+              <span>3 VIEW MODES + DARKROOM</span>
+            </div>
+          </div>
+
+          <!-- Gallery Mode & Tool Bar -->
+          <div class="archive-bar reveal">
+            <div class="seg-group" role="tablist" aria-label="Mode tampilan galeri">
+              <button
+                type="button"
+                class="seg-btn gallery-view-btn active"
+                data-view="film"
+                role="tab"
+                aria-selected="true"
+              >
+                01 / 35MM ROLL
+              </button>
+              <button
+                type="button"
+                class="seg-btn gallery-view-btn"
+                data-view="contact"
+                role="tab"
+                aria-selected="false"
+              >
+                02 / CONTACT SHEET
+              </button>
+              <button
+                type="button"
+                class="seg-btn gallery-view-btn"
+                data-view="scrapbook"
+                role="tab"
+                aria-selected="false"
+              >
+                03 / SCRAPBOOK
+              </button>
+            </div>
+
+            <div class="archive-tools">
+              <span class="frame-readout" id="gallery-counter">01A / 22</span>
+              <button type="button" class="seg-btn" id="gallery-autoplay" aria-pressed="false">
+                &#9654; ROLL
+              </button>
+              <button type="button" class="seg-btn" id="gallery-shuffle">
+                RANDOM
+              </button>
+              <button type="button" class="seg-btn seg-btn-gold" id="gallery-open-lightbox">
+                DARKROOM &#x2922;
+              </button>
+            </div>
+          </div>
+
+          <!-- MODE 1: 35mm Cinema Film Viewer + Synced Film Strip -->
+          <div class="gallery-panel" id="view-film">
+            <div class="film-frame-shell">
+              <div class="film-edge film-edge-top" aria-hidden="true">
+                <span>MM23 400TX</span>
+                <span id="film-edge-code-top">&#9656; 01A</span>
+                <span>ANGKATAN 16</span>
+                <span>2023&ndash;2026</span>
+                <span class="sprocket-row"></span>
+              </div>
+
+              <div class="film-stage" id="spotlight-stage">
+                <img
+                  src="img/optimized/memories/8.jpg"
+                  alt=""
+                  class="film-stage-bg"
+                  id="spotlight-backdrop"
+                  aria-hidden="true"
+                />
+
+                <div class="film-stage-media" id="spotlight-click-zoom" title="Klik untuk Darkroom Fullscreen">
+                  <img
+                    src="img/optimized/memories/8.jpg"
+                    alt="MM2023 Frame 01A"
+                    class="film-stage-img"
+                    id="spotlight-img"
+                  />
+                </div>
+
+                <button
+                  type="button"
+                  class="stage-nav stage-prev"
+                  id="spotlight-prev"
+                  aria-label="Foto sebelumnya"
+                >
+                  <i data-feather="chevron-left"></i>
+                </button>
+                <button
+                  type="button"
+                  class="stage-nav stage-next"
+                  id="spotlight-next"
+                  aria-label="Foto berikutnya"
+                >
+                  <i data-feather="chevron-right"></i>
+                </button>
+
+                <div class="film-progress-track" aria-hidden="true">
+                  <div class="film-progress-fill" id="spotlight-progress-bar"></div>
+                </div>
+              </div>
+
+              <div class="film-edge film-edge-bottom">
+                <div class="film-caption">
+                  <strong id="spotlight-caption-index">FRAME 01A</strong>
+                  <span id="spotlight-caption-meta">KLIK FOTO UNTUK ZOOM DARKROOM</span>
+                </div>
+                <div class="film-edge-actions">
+                  <a
+                    href="img/optimized/memories/8.jpg"
+                    download="MM2023-Frame-01.jpg"
+                    class="edge-action-btn"
+                    id="spotlight-download"
+                  >
+                    DOWNLOAD &darr;
+                  </a>
+                  <button
+                    type="button"
+                    class="edge-action-btn"
+                    id="spotlight-expand"
+                  >
+                    FULLSCREEN &#x2922;
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 35mm Filmstrip Thumbnail Rail -->
+            <div class="filmstrip-rail">
+              <div class="filmstrip-track" id="filmstrip-track" aria-label="Daftar 22 frame film"></div>
+            </div>
+          </div>
+
+          <!-- MODE 2: Authentic Darkroom Contact Sheet -->
+          <div class="gallery-panel" id="view-contact" hidden>
+            <div class="contact-sheet-header">
+              <span>CONTACT PROOF SHEET // ROLL #16</span>
+              <span>SMK ARIYA METTA &mdash; MULTIMEDIA 2023&ndash;2026</span>
+            </div>
+            <div class="contact-sheet-grid" id="contact-grid"></div>
+          </div>
+
+          <!-- MODE 3: Analog Scrapbook / Taped Lab Prints -->
+          <div class="gallery-panel" id="view-scrapbook" hidden>
+            <p class="scrapbook-note">
+              &darr; klik foto cetak mana saja buat lihat resolusi penuh &amp; download
+            </p>
+            <div class="scrapbook-wall" id="scrapbook-grid"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- =====================================
+         EDITORIAL BACK COVER / FOOTER
+         ===================================== -->
+    <footer class="footer">
+      <div class="wrap">
+        <div class="footer-top">
+          <div class="footer-big-title">
+            <span class="footer-issue">END OF ROLL // ISSUE 16</span>
+            <div class="footer-wordmark">MULTIMEDIA<span>&rsquo;23</span></div>
+          </div>
+          <p class="footer-hand">
+            &ldquo;See you on top, Angkatan 16. We&rsquo;re Multimedia, We Are Family.&rdquo;
           </p>
-          <p>
-            We're Multimedia, We Are Family.
         </div>
-      </div>
-    </section>
 
-    <!-- About section end -->
+        <div class="footer-grid">
+          <div class="footer-col">
+            <span class="footer-col-label">INDEX</span>
+            <nav class="footer-nav" aria-label="Footer navigation">
+              <a href="#home">00 / Home</a>
+              <a href="#about">01 / About Us</a>
+              <a href="#soundtrack">02 / Mixtape</a>
+              <a href="#members">03 / Roster (22)</a>
+              <a href="#memories">04 / Film Archive</a>
+            </nav>
+          </div>
 
-    <!-- Members section start -->
-    <section id="members" class="members">
-      <h2>MM2023 <span>Members</span></h2>
-      <p>
-       Multimedia 2023 has 22 students in it, here is the List of the Members
-      </p>
+          <div class="footer-col">
+            <span class="footer-col-label">CHANNELS</span>
+            <div class="footer-nav">
+              <a href="https://www.instagram.com/xii.mmverse/" target="_blank" rel="noopener noreferrer">
+                Instagram (@xii.mmverse) &nearr;
+              </a>
+              <a href="https://www.tiktok.com/@xmmarmet?_t=8lqe9uNi6q7&_r=1" target="_blank" rel="noopener noreferrer">
+                TikTok (@xmmarmet) &nearr;
+              </a>
+              <a href="https://open.spotify.com/playlist/5os1EWQNMUFNbuTg2Iga8u?si=i_NEYikKQOy4L5wE4fpY-g&pi=a-RLJ4EanxRqOo" target="_blank" rel="noopener noreferrer">
+                Spotify Playlist &nearr;
+              </a>
+              <a href="https://ngl.link/x.mmverse" target="_blank" rel="noopener noreferrer">
+                NGL Anonymous &nearr;
+              </a>
+            </div>
+          </div>
 
-      <div class="row">
-        <div class="members-card">
-          <img src="img/members/dipo.jpg" alt="Name" class="members-card-img">
-          <h3 class="members-card-title">- Agga Dipo -</h3>
-          <p class="members-card-absen">Absen NO.1</p>
+          <div class="footer-col">
+            <span class="footer-col-label">COLOPHON</span>
+            <p class="footer-colophon">
+              Disusun untuk mengenang perjalanan 22 siswa/siswi Multimedia
+              Angkatan 16 (Juli 2023 &ndash; 5 Mei 2026).
+            </p>
+            <p class="footer-credit">
+              Created by
+              <a href="https://www.instagram.com/damadmitriev/" target="_blank" rel="noopener noreferrer">
+                @damadmitriev
+              </a>
+              &bull; &copy; 2023&ndash;2026
+            </p>
+          </div>
         </div>
-        <div class="members-card">
-          <img src="img/members/kode.jpg" alt="Name" class="members-card-img">
-          <h3 class="members-card-title">- Aldo Serena -</h3>
-          <p class="members-card-absen">Absen NO.2</p>
-        </div>
-        <div class="members-card">
-          <img src="img/members/aldow.jpg" alt="Name" class="members-card-img">
-          <h3 class="members-card-title">- Aldo Winata -</h3>
-          <p class="members-card-absen">Absen NO.3</p>
-        </div>
-        <div class="members-card">
-          <img src="img/members/angel.jpg" alt="Name" class="members-card-img">
-          <h3 class="members-card-title">- Angelia -</h3>
-          <p class="members-card-absen">Absen NO.4</p>
-        </div>
-        <div class="members-card">
-          <img src="img/members/beril.jpg" alt="Name" class="members-card-img">
-          <h3 class="members-card-title">- Beryl -</h3>
-          <p class="members-card-absen">Absen NO.5</p>
-        </div>
-        <div class="members-card">
-          <img src="img/members/derian.jpg" alt="Name" class="members-card-img">
-          <h3 class="members-card-title">- Derian Antolin -</h3>
-          <p class="members-card-absen">Absen NO.6</p>
-          <p class="members-card-absen">As the Vice Chairman of the class</p>
-        </div>
-        <div class="members-card">
-          <img src="img/members/gwe.jpg" alt="Name" class="members-card-img">
-          <h3 class="members-card-title">- Dhamma Putta -</h3>
-          <p class="members-card-absen">Absen NO.7</p>
-          <p class="members-card-absen">As the Creative team</p>
-        </div>
-        <div class="members-card">
-          <img src="img/members/gerung.jpg" alt="Name" class="members-card-img">
-          <h3 class="members-card-title">- Egan -</h3>
-          <p class="members-card-absen">Absen NO.8</p>
-          
-        </div>
-        <div class="members-card">
-          <img src="img/members/excel.jpg" alt="Name" class="members-card-img">
-          <h3 class="members-card-title">- Excel -</h3>
-          <p class="members-card-absen">Absen NO.9</p>
-        </div>
-        <div class="members-card">
-          <img src="img/members/angsen.jpg" alt="Name" class="members-card-img">
-          <h3 class="members-card-title">- Hansen Christian -</h3>
-          <p class="members-card-absen">Absen NO.10</p>
-        </div>
-        <div class="members-card">
-          <img src="img/members/nandes.jpg" alt="Name" class="members-card-img">
-          <h3 class="members-card-title">- Hernandes -</h3>
-          <p class="members-card-absen">Absen NO.11</p>
-        </div>
-        <div class="members-card">
-          <img src="img/members/olip.jpg" alt="Name" class="members-card-img">
-          <h3 class="members-card-title">- Laura Olivia -</h3>
-          <p class="members-card-absen">Absen NO.12</p>
-          <p class="members-card-absen">As the Treasurer</p>
-        </div>
-        <div class="members-card">
-          <img src="img/members/lauren.jpg" alt="Name" class="members-card-img">
-          <h3 class="members-card-title">- Laurentsia Erwanto -</h3>
-          <p class="members-card-absen">Absen NO.13</p>
-        </div>
-        <div class="members-card">
-          <img src="img/members/luki.jpg" alt="Name" class="members-card-img">
-          <h3 class="members-card-title">- Lucky Che -</h3>
-          <p class="members-card-absen">Absen NO.14</p>
-          <p class="members-card-absen">As the <b>Chairman of the class</b></p>
-        </div>
-        <div class="members-card">
-          <img src="img/members/marvel.jpg" alt="Name" class="members-card-img">
-          <h3 class="members-card-title">- Marvel Allinskie -</h3>
-          <p class="members-card-absen">Absen NO.15</p>
-          <p class="members-card-absen">As the Secretary (2)</p>
-        </div>
-        <div class="members-card">
-          <img src="img/members/marpin.jpg" alt="Name" class="members-card-img">
-          <h3 class="members-card-title">- Marvin -</h3>
-          <p class="members-card-absen">Absen NO.16</p>
-        </div>
-        <div class="members-card">
-          <img src="img/members/natan.jpg" alt="Name" class="members-card-img">
-          <h3 class="members-card-title">- Nathanael Richardson -</h3>
-          <p class="members-card-absen">Absen NO.17</p>
-          <p class="members-card-absen">As the Treasurer (2)</p>
-        </div>
-        <div class="members-card">
-          <img src="img/members/kebo.jpg" alt="Name" class="members-card-img">
-          <h3 class="members-card-title">- Okan Saputra -</h3>
-          <p class="members-card-absen">Absen NO.18</p>
-        </div>
-        <div class="members-card">
-          <img src="img/members/olik.jpg" alt="Name" class="members-card-img">
-          <h3 class="members-card-title">- Olic -</h3>
-          <p class="members-card-absen">Absen NO.19</p>
-        </div>
-        <div class="members-card">
-          <img src="img/members/racel.jpg" alt="Name" class="members-card-img">
-          <h3 class="members-card-title">- Rachel -</h3>
-          <p class="members-card-absen">Absen NO.20</p>
-        </div>
-        <div class="members-card">
-          <img src="img/members/mpeng.jpg" alt="Name" class="members-card-img">
-          <h3 class="members-card-title">- Steven Triadi -</h3>
-          <p class="members-card-absen">Absen NO.21</p>
-        </div>
-        <div class="members-card">
-          <img src="img/members/pirni.jpg" alt="Name" class="members-card-img">
-          <h3 class="members-card-title">- Virni Sadina Wijaya -</h3>
-          <p class="members-card-absen">Absen NO.22</p>
-          <p class="members-card-absen">As the Secretary</p>
-        </div>
-    </section>
-    <!-- Members section end -->
-
-    <!--Gallery Start -->
-
-    <section id="memories" class="memories">
-      <h2>MM2023 <span>Gallery & Memories</span></h2>
-      <p>
-       This is a <b>Slideshow!</b> Swipe to see all of these photos
-      </p>
-    </section>
-    <section class="container">
-      <div class="slide-wrapper">
-        <div class="slider">
-          <img id="slide-1" src="img/memories/8.jpg" alt="img1">
-          <img id="slide-2" src="img/memories/2.jpg" alt="img1">
-          <img id="slide-3" src="img/memories/3.jpg" alt="img1">
-          <img id="slide-4" src="img/memories/4.jpg" alt="img1">
-          <img id="slide-5" src="img/memories/5.jpg" alt="img1">
-          <img id="slide-6" src="img/memories/6.jpg" alt="img1">
-          <img id="slide-7" src="img/memories/7.jpg" alt="img1">
-          <img id="slide-8" src="img/memories/1.jpg" alt="img1">
-          <img id="slide-9" src="img/memories/9.jpg" alt="img1">
-          <img id="slide-10" src="img/memories/10.jpg" alt="img1">
-          <img id="slide-11" src="img/memories/11.jpg" alt="img1">
-          <img id="slide-12" src="img/memories/12.jpg" alt="img1">
-          <img id="slide-13" src="img/memories/13.jpg" alt="img1">
-          <img id="slide-14" src="img/memories/14.JPG" alt="img1">
-          <img id="slide-15" src="img/memories/15.JPG" alt="img1">
-          <img id="slide-16" src="img/memories/16.JPG" alt="img1">
-          <img id="slide-17" src="img/memories/17.JPG" alt="img1">
-          <img id="slide-18" src="img/memories/18.JPG" alt="img1">       
-          <img id="slide-20" src="img/memories/20.JPG" alt="img1">  
-          <img id="slide-21" src="img/memories/21.JPG" alt="img1">   
-          <img id="slide-22" src="img/memories/22.JPG" alt="img1">
-          <img id="slide-23" src="img/memories/23.JPG" alt="img1">
-
-        </div>
-        
-      </div>
-    </section>
-
-    <!-- Gallery End -->
-
-    <!-- Footer start -->
-    <footer>
-      
-
-      <div class="links">
-        <a href="#home">Home</a>
-        <a href="#about">About us</a>
-        <a href="#members">Members</a>
-        <a href="https://www.instagram.com/xii.mmverse/" target="_blank"><b>Instagram</b></a>
-        <a href="https://www.tiktok.com/@xmmarmet?_t=8lqe9uNi6q7&_r=1" target="_blank"><b>TikTok</b></a>
-      </div>
-      <div class="credit">
-        <p>Created by <a href="https://www.instagram.com/damadmitriev/" target="_blank">@damadmitriev</a>. | &copy; 2024</p>
       </div>
     </footer>
-    <!-- Footer end -->
 
-    <!-- Icons -->
+    <!-- =====================================
+         FLOATING TAPE DECK MINI-PLAYER & TOP
+         ===================================== -->
+    <div class="floating-dock">
+      <button
+        type="button"
+        class="dock-top-btn"
+        id="back-to-top"
+        title="Kembali ke atas"
+        aria-label="Kembali ke atas"
+      >
+        &uarr; TOP
+      </button>
 
-    <script>
-      feather.replace();
-    </script>
+      <div class="tape-dock-wrap">
+        <div
+          class="floating-tape-panel"
+          id="floating-music-panel"
+          role="dialog"
+          aria-label="Mini Tape Spotify Multimedia 2023"
+          aria-hidden="true"
+        >
+          <div class="tape-panel-head">
+            <div class="tape-panel-id">
+              <i class="eq-bars" aria-hidden="true"><b></b><b></b><b></b></i>
+              <span>MINI TAPE // MM2023</span>
+            </div>
+            <div class="tape-panel-btns">
+              <a
+                href="https://open.spotify.com/playlist/5os1EWQNMUFNbuTg2Iga8u?si=i_NEYikKQOy4L5wE4fpY-g&pi=a-RLJ4EanxRqOo"
+                target="_blank"
+                rel="noopener noreferrer"
+                title="Buka di Spotify"
+              >
+                &nearr;
+              </a>
+              <button type="button" id="floating-music-close" aria-label="Tutup Mini Tape">
+                &times;
+              </button>
+            </div>
+          </div>
+          <div class="tape-panel-body">
+            <iframe
+              id="floating-spotify-iframe"
+              title="Mini Player Playlist Spotify Multimedia 2023"
+              data-src="https://open.spotify.com/embed/playlist/5os1EWQNMUFNbuTg2Iga8u?utm_source=generator&theme=0"
+              width="100%"
+              height="152"
+              frameborder="0"
+              allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+              loading="lazy"
+            ></iframe>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          class="dock-tape-btn"
+          id="floating-music-toggle"
+          aria-expanded="false"
+          aria-controls="floating-music-panel"
+        >
+          <span class="rec-dot" aria-hidden="true"></span>
+          <span>MIXTAPE</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- =====================================
+         STUDENT PASS MODAL (MEMBERS)
+         ===================================== -->
+    <div
+      class="modal-overlay"
+      id="member-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="member-modal-name"
+      hidden
+    >
+      <div class="pass-card">
+        <div class="pass-header">
+          <span>STUDENT ARCHIVE PASS // GEN 16</span>
+          <button type="button" class="pass-close" id="member-modal-close" aria-label="Tutup">
+            [ESC] &times;
+          </button>
+        </div>
+
+        <div class="pass-body">
+          <div class="pass-photo-frame">
+            <img src="" alt="" id="member-modal-img" />
+          </div>
+          <div class="pass-details">
+            <span class="pass-absen" id="member-modal-absen">ABSEN NO. 01</span>
+            <h3 id="member-modal-name">Member Name</h3>
+            <div class="pass-role-slot" id="member-modal-role"></div>
+            <div class="pass-meta-rows">
+              <div><span>CLASS</span><strong>MULTIMEDIA 2023</strong></div>
+              <div><span>PERIOD</span><strong>2023 &ndash; 2026</strong></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pass-footer">
+          <button type="button" class="seg-btn" id="member-modal-prev">&larr; PREV</button>
+          <span class="pass-counter" id="member-modal-counter">01 / 22</span>
+          <button type="button" class="seg-btn" id="member-modal-next">NEXT &rarr;</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- =====================================
+         DARKROOM FULLSCREEN LIGHTBOX
+         ===================================== -->
+    <div
+      class="lightbox"
+      id="lightbox"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Darkroom Photo Viewer"
+      hidden
+    >
+      <div class="lightbox-topbar">
+        <div class="lightbox-id">
+          <strong id="lightbox-title">FRAME 01A</strong>
+          <span id="lightbox-counter">01 / 22</span>
+        </div>
+
+        <div class="lightbox-tools">
+          <button type="button" class="lb-btn" id="lightbox-zoom" aria-label="Zoom In atau Out">
+            ZOOM +
+          </button>
+          <button type="button" class="lb-btn" id="lightbox-autoplay" aria-label="Mulai atau hentikan slideshow">
+            &#9654; ROLL
+          </button>
+          <a href="#" download="MM2023-Frame.jpg" class="lb-btn" id="lightbox-download">
+            SAVE &darr;
+          </a>
+          <button type="button" class="lb-btn lb-btn-close" id="lightbox-close" aria-label="Tutup Darkroom">
+            CLOSE &times;
+          </button>
+        </div>
+      </div>
+
+      <div class="lightbox-stage" id="lightbox-stage">
+        <button type="button" class="stage-nav stage-prev" id="lightbox-prev" aria-label="Foto sebelumnya">
+          <i data-feather="chevron-left"></i>
+        </button>
+
+        <div class="lightbox-img-wrap" id="lightbox-img-wrap">
+          <img src="" alt="" id="lightbox-img" />
+        </div>
+
+        <button type="button" class="stage-nav stage-next" id="lightbox-next" aria-label="Foto berikutnya">
+          <i data-feather="chevron-right"></i>
+        </button>
+      </div>
+
+      <div class="lightbox-strip-bar">
+        <div class="lightbox-thumbs" id="lightbox-thumbs"></div>
+      </div>
+    </div>
 
     <!-- JavaScript -->
     <script src="js/script.js"></script>
