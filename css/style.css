@@ -165,12 +165,19 @@ button {
 .opening-curtain {
   position: fixed;
   inset: 0;
+  height: 100vh;
+  height: 100dvh;
   z-index: 11000;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 2rem;
+  padding: calc(1.75rem + env(safe-area-inset-top)) 1.5rem
+    calc(1.75rem + env(safe-area-inset-bottom));
   overflow: hidden;
+}
+
+.opening-curtain.is-exiting {
+  pointer-events: none;
 }
 
 .opening-curtain.is-done {
@@ -183,7 +190,7 @@ button {
   right: 0;
   height: 51%;
   background: var(--bg);
-  transition: transform 0.95s cubic-bezier(0.76, 0, 0.24, 1);
+  transition: transform 0.82s 0.18s cubic-bezier(0.76, 0, 0.24, 1);
 }
 
 .curtain-leaf-top {
@@ -197,11 +204,11 @@ button {
 }
 
 .opening-curtain.is-exiting .curtain-leaf-top {
-  transform: translateY(-102%);
+  transform: translateY(-104%);
 }
 
 .opening-curtain.is-exiting .curtain-leaf-bottom {
-  transform: translateY(102%);
+  transform: translateY(104%);
 }
 
 /* Delicate archival book-cover inner border */
@@ -211,7 +218,7 @@ button {
   border: 1px solid var(--line);
   pointer-events: none;
   z-index: 2;
-  transition: opacity 0.45s ease;
+  transition: opacity 0.28s ease;
 }
 
 .opening-curtain.is-exiting .opening-frame {
@@ -221,18 +228,19 @@ button {
 .opening-content {
   position: relative;
   z-index: 3;
-  max-width: 560px;
+  width: 100%;
+  max-width: 520px;
+  padding: 0 0.5rem;
   text-align: center;
   display: flex;
   flex-direction: column;
   align-items: center;
-  animation: openingFadeIn 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
-  transition: opacity 0.45s ease, transform 0.55s ease;
+  animation: openingFadeIn 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+/* Explicit exit keyframe overrides openingFadeIn fill-mode cleanly */
 .opening-curtain.is-exiting .opening-content {
-  opacity: 0;
-  transform: translateY(-18px);
+  animation: openingFadeOut 0.28s cubic-bezier(0.4, 0, 1, 1) forwards;
 }
 
 @keyframes openingFadeIn {
@@ -243,6 +251,17 @@ button {
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@keyframes openingFadeOut {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-14px);
   }
 }
 
@@ -594,7 +613,7 @@ button {
 
 .hero-header h1 {
   font-family: var(--font-serif);
-  font-size: clamp(3.1rem, 8.2vw, 6.2rem);
+  font-size: clamp(2.65rem, 8vw, 6rem);
   font-weight: 500;
   line-height: 0.98;
   letter-spacing: -0.02em;
@@ -661,6 +680,7 @@ button {
    =========================== */
 .section {
   padding: 6.5rem 5%;
+  scroll-margin-top: 68px;
   transition: background-color 0.45s ease;
 }
 
@@ -1943,14 +1963,30 @@ button {
   }
 
   .about-poster {
-    max-width: 560px;
+    max-width: 540px;
     margin: 0 auto;
     width: 100%;
   }
 
+  /* Connected vertical timeline on tablet/mobile */
   .timeline {
     grid-template-columns: minmax(0, 1fr);
-    gap: 1.8rem;
+    gap: 1.65rem;
+    margin-top: 3rem;
+    padding-top: 0.25rem;
+    padding-left: 1.45rem;
+    border-top: none;
+    border-left: 1px solid var(--line-strong);
+  }
+
+  .timeline-item {
+    padding-top: 0;
+  }
+
+  .timeline-item::before {
+    top: 0.42rem;
+    left: -1.45rem;
+    transform: translateX(-50%);
   }
 
   .footer-links-row {
@@ -1968,6 +2004,7 @@ button {
   .minimal-bar {
     flex-direction: column;
     align-items: stretch;
+    gap: 0.95rem;
   }
 
   .minimal-search {
@@ -1980,11 +2017,11 @@ button {
   }
 
   .projector-stage {
-    height: clamp(240px, 62vw, 420px);
+    height: clamp(240px, 60vw, 420px);
   }
 
   .projector-media {
-    padding: 0.9rem 2.9rem;
+    padding: 0.85rem 2.8rem;
   }
 
   .stage-arrow {
@@ -1998,66 +2035,188 @@ button {
 }
 
 @media (max-width: 600px) {
+  .opening-date {
+    font-size: 0.64rem;
+    letter-spacing: 0.12em;
+  }
+
+  .opening-title {
+    font-size: clamp(2.5rem, 11vw, 3.6rem);
+  }
+
+  .opening-sub {
+    font-size: 1.1rem;
+  }
+
+  .opening-actions {
+    margin-top: 1.9rem;
+  }
+
+  .opening-enter {
+    width: auto;
+    min-width: 230px;
+    padding: 0.82rem 1.4rem;
+    font-size: 0.84rem;
+  }
+
+  /* Consistent 20px side gutters across mobile */
   .navbar {
-    padding: calc(0.78rem + env(safe-area-inset-top)) 4.5% 0.78rem;
+    padding: calc(0.72rem + env(safe-area-inset-top)) 20px 0.72rem;
   }
 
   .navbar-logo {
-    font-size: 1.25rem;
+    font-size: 1.24rem;
+  }
+
+  .navbar-actions {
+    gap: 0.45rem;
   }
 
   .theme-toggle {
-    padding: 0.38rem 0.72rem;
+    height: 36px;
+    padding: 0 0.72rem;
     font-size: 0.74rem;
   }
 
-  .icon-pill .pill-label {
+  .icon-pill {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .icon-pill .pill-label,
+  .icon-pill .bgm-indicator {
     display: none;
   }
 
-  .icon-pill {
-    padding: 0.45rem;
+  .menu-btn {
+    width: 36px;
+    height: 36px;
   }
 
   .hero {
-    padding: calc(6.2rem + env(safe-area-inset-top)) 4.5% 4rem;
+    padding: calc(5.8rem + env(safe-area-inset-top)) 20px 3.6rem;
   }
 
   .archive-date {
     font-size: 0.64rem;
-    letter-spacing: 0.1em;
+    letter-spacing: 0.09em;
+    line-height: 1.6;
+    margin-bottom: 1rem;
+  }
+
+  .hero-quote {
+    margin-top: 0.9rem;
+    font-size: 1.15rem;
   }
 
   .hero-links {
-    width: 100%;
+    flex-direction: column;
+    align-items: center;
+    margin-top: 1.65rem;
+    gap: 0.65rem;
   }
 
-  .btn-primary,
-  .btn-ghost {
+  .hero-links .btn-primary,
+  .hero-links .btn-ghost {
     width: 100%;
+    max-width: 290px;
+    padding: 0.76rem 1.25rem;
+    font-size: 0.82rem;
+  }
+
+  .hero-frame {
+    margin-top: 2.3rem;
   }
 
   .hero-photo-mat,
   .photo-mat,
-  .projector-shell {
+  .projector-shell,
+  .embed-mat {
     padding: 8px;
   }
 
+  .hero-photo-mat img {
+    max-height: 52vh;
+  }
+
+  .hero-caption {
+    justify-content: center;
+    text-align: center;
+    font-size: 0.66rem;
+    margin-top: 0.75rem;
+  }
+
   .section {
-    padding: 4.5rem 4.5%;
+    padding: 4rem 20px;
   }
 
   .section-head {
-    margin-bottom: 2.25rem;
+    margin-bottom: 2rem;
+  }
+
+  .section-head h2,
+  .soundtrack-copy h2 {
+    font-size: clamp(1.95rem, 8.2vw, 2.55rem);
+  }
+
+  .poetic-quote {
+    margin-top: 1.5rem;
+    padding: 0.85rem 0 0.85rem 1.1rem;
+    font-size: 1.45rem;
+  }
+
+  .soundtrack-actions {
+    flex-direction: column;
+    align-items: stretch;
+    margin-top: 1.4rem;
+    gap: 0.65rem;
+  }
+
+  .soundtrack-actions .btn-primary,
+  .soundtrack-actions .btn-ghost {
+    max-width: 280px;
+    padding: 0.75rem 1.2rem;
+    font-size: 0.82rem;
+  }
+
+  /* Compact Members controls */
+  #members .bar-controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.45rem;
+    align-items: center;
+  }
+
+  #members .tab-group {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.35rem;
+  }
+
+  #members .tab-btn {
+    padding: 0.42rem 0.65rem;
+    font-size: 0.74rem;
+    text-align: center;
+    white-space: nowrap;
   }
 
   .members-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.25rem 0.9rem;
+    gap: 1.2rem 0.85rem;
   }
 
   .member-frame {
     padding: 5px;
+  }
+
+  .member-caption {
+    padding-top: 0.55rem;
+  }
+
+  .member-no {
+    font-size: 0.64rem;
   }
 
   .member-caption h3 {
@@ -2065,47 +2224,47 @@ button {
   }
 
   .member-role {
-    font-size: 0.88rem;
+    font-size: 0.86rem;
   }
 
+  /* Sleek 2-row Gallery controls */
   .gallery-tabs {
     width: 100%;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.4rem;
   }
 
   .gallery-tabs .tab-btn {
     text-align: center;
+    padding: 0.46rem 0.6rem;
+    font-size: 0.78rem;
   }
 
   .gallery-controls {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.45rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem;
   }
 
   .gallery-controls .counter-text {
-    grid-column: span 2;
-    text-align: center;
+    font-size: 0.72rem;
     padding-right: 0;
   }
 
   .gallery-controls .tab-btn {
-    text-align: center;
-    padding: 0.46rem 0.5rem;
-    font-size: 0.76rem;
-  }
-
-  .gallery-controls #gallery-open-lightbox {
-    grid-column: span 2;
+    padding: 0.4rem 0.72rem;
+    font-size: 0.73rem;
   }
 
   .projector-stage {
-    height: clamp(220px, 66vw, 340px);
+    height: clamp(220px, 64vw, 340px);
   }
 
   .projector-media {
-    padding: 0.65rem 2.4rem;
+    padding: 0.6rem 2.4rem;
   }
 
   .stage-prev {
@@ -2116,9 +2275,27 @@ button {
     right: 0.45rem;
   }
 
+  .projector-meta {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.55rem;
+    padding: 0.8rem 0.15rem 0.15rem;
+  }
+
+  .caption-title {
+    font-size: 1.06rem;
+  }
+
+  .projector-links {
+    width: 100%;
+    justify-content: space-between;
+    padding-top: 0.45rem;
+    border-top: 1px solid var(--line);
+  }
+
   .thumb-item {
-    flex: 0 0 76px;
-    height: 52px;
+    flex: 0 0 74px;
+    height: 50px;
   }
 
   .album-grid {
@@ -2131,19 +2308,74 @@ button {
   }
 
   .album-caption span {
-    font-size: 0.92rem;
+    font-size: 0.9rem;
+  }
+
+  .member-modal-card {
+    padding: 1.75rem 1.35rem 1.4rem;
+  }
+
+  .modal-photo-wrap {
+    width: 175px;
+  }
+
+  .lightbox-topbar {
+    padding: 0.7rem 1rem;
+    gap: 0.55rem;
+  }
+
+  .lightbox-id {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .lightbox-id strong {
+    font-size: 1rem;
+  }
+
+  .lightbox-tools {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .lb-btn {
+    padding: 0.36rem 0.65rem;
+    font-size: 0.72rem;
+  }
+
+  .footer-wrap {
+    padding: 3.5rem 20px calc(2.8rem + env(safe-area-inset-bottom));
   }
 
   .floating-dock {
     right: max(0.85rem, env(safe-area-inset-right));
     bottom: calc(0.85rem + env(safe-area-inset-bottom));
   }
+
+  .floating-music-panel {
+    width: min(340px, calc(100vw - 1.7rem));
+  }
+
+  .dock-music-btn {
+    padding: 0.58rem 1rem;
+    font-size: 0.78rem;
+  }
 }
 
 @media (max-width: 380px) {
-  .theme-toggle #theme-toggle-label {
-    display: none;
+  .navbar-logo {
+    font-size: 1.12rem;
   }
+
+  .theme-toggle {
+    padding: 0 0.58rem;
+    font-size: 0.7rem;
+  }
+
+  #members .bar-controls {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .album-grid {
     grid-template-columns: minmax(0, 1fr);
   }

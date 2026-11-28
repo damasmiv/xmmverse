@@ -15,7 +15,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const clean = theme === "darkroom" ? "darkroom" : "paper";
     htmlEl.setAttribute("data-theme", clean);
     if (themeLabel) {
-      themeLabel.textContent = clean === "paper" ? "Darkroom" : "Warm Paper";
+      themeLabel.textContent = clean === "paper" ? "Gelap" : "Paper";
     }
     if (metaThemeColor) {
       metaThemeColor.setAttribute(
@@ -250,7 +250,7 @@ document.addEventListener("DOMContentLoaded", () => {
     document.body.classList.remove("intro-locked");
     setTimeout(() => {
       openingCurtain.classList.add("is-done");
-    }, 980);
+    }, 1050);
   };
 
   if (openingEnterSound) {
