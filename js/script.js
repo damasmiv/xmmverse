@@ -8,27 +8,27 @@ document.addEventListener("DOMContentLoaded", () => {
   ).matches;
 
   /* ========================================
-     0. PERSONA BROADCAST INTRO & NAV SLASH FX
+     0. P3R FULL MOON INTRO & CYAN NAV SLASH
      ======================================== */
-  const personaIntro = document.getElementById("persona-intro");
-  const personaSlash = document.getElementById("persona-slash");
+  const p3Intro = document.getElementById("p3-intro");
+  const p3Slash = document.getElementById("p3-slash");
 
   const finishIntro = () => {
-    if (!personaIntro || personaIntro.classList.contains("is-done")) return;
-    personaIntro.classList.add("is-exiting");
+    if (!p3Intro || p3Intro.classList.contains("is-done")) return;
+    p3Intro.classList.add("is-exiting");
     document.body.classList.add("hero-ready");
     setTimeout(() => {
-      personaIntro.classList.add("is-done");
-    }, 480);
+      p3Intro.classList.add("is-done");
+    }, 520);
   };
 
-  if (personaIntro) {
+  if (p3Intro) {
     if (prefersReducedMotion) {
-      personaIntro.classList.add("is-done");
+      p3Intro.classList.add("is-done");
       document.body.classList.add("hero-ready");
     } else {
-      const introTimer = setTimeout(finishIntro, 820);
-      personaIntro.addEventListener("click", () => {
+      const introTimer = setTimeout(finishIntro, 860);
+      p3Intro.addEventListener("click", () => {
         clearTimeout(introTimer);
         finishIntro();
       });
@@ -38,11 +38,11 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   const triggerNavSlash = () => {
-    if (!personaSlash || prefersReducedMotion) return;
-    personaSlash.classList.remove("is-firing");
-    void personaSlash.offsetWidth;
-    personaSlash.classList.add("is-firing");
-    setTimeout(() => personaSlash.classList.remove("is-firing"), 420);
+    if (!p3Slash || prefersReducedMotion) return;
+    p3Slash.classList.remove("is-firing");
+    void p3Slash.offsetWidth;
+    p3Slash.classList.add("is-firing");
+    setTimeout(() => p3Slash.classList.remove("is-firing"), 430);
   };
 
   /* ========================================
@@ -77,6 +77,11 @@ document.addEventListener("DOMContentLoaded", () => {
       triggerNavSlash();
     })
   );
+
+  // Trigger slash on Hero P3R Command Menu too
+  document.querySelectorAll(".p3-cmd").forEach((cmd) => {
+    cmd.addEventListener("click", triggerNavSlash);
+  });
 
   const updateOnScroll = () => {
     const scrollY = window.scrollY;
@@ -131,13 +136,13 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   /* ========================================
-     3. FLOATING MINI TAPE SPOTIFY DECK
+     3. PORTABLE BGM SPOTIFY HUD
      ======================================== */
   const floatingToggle = document.getElementById("floating-music-toggle");
   const floatingPanel = document.getElementById("floating-music-panel");
   const floatingClose = document.getElementById("floating-music-close");
   const floatingIframe = document.getElementById("floating-spotify-iframe");
-  const navTapeBtn = document.getElementById("nav-tape-btn");
+  const navBgmBtn = document.getElementById("nav-bgm-btn");
   const openFloatingBtn = document.getElementById("open-floating-player");
 
   let spotifyLoaded = false;
@@ -158,8 +163,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
   floatingClose.addEventListener("click", () => setFloatingPlayer(false));
 
-  if (navTapeBtn) {
-    navTapeBtn.addEventListener("click", () => {
+  if (navBgmBtn) {
+    navBgmBtn.addEventListener("click", () => {
       closeMobileMenu();
       setFloatingPlayer(!floatingPanel.classList.contains("open"));
     });
@@ -170,7 +175,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   /* ========================================
-     4. ROSTER: PRINTS + PERSONA CUT-IN INDEX + CONFIDANT PASS
+     4. SOCIAL LINKS: CARDS + CUT-IN LIST + STATUS MODAL
      ======================================== */
   const membersGrid = document.getElementById("members-grid");
   const membersIndexWrap = document.getElementById("members-index-wrap");
@@ -200,13 +205,12 @@ document.addEventListener("DOMContentLoaded", () => {
     const num = String(card.dataset.absen).padStart(2, "0");
     rosterPreviewImg.src = card.dataset.img;
     rosterPreviewImg.alt = card.dataset.name;
-    rosterPreviewCode.textContent = `NO.${num}`;
+    rosterPreviewCode.textContent = `LINK // ${num}`;
     rosterPreviewName.textContent = card.dataset.name;
     rosterPreviewRole.textContent = card.dataset.role
       ? `★ ${card.dataset.role.toUpperCase()}`
-      : "MM2023 CONFIDANT";
+      : "SOCIAL LINK // RANK MAX";
 
-    // Trigger Persona diagonal Cut-In flash when switching subject
     if (animate && !prefersReducedMotion && lastCutInAbsen !== num) {
       rosterPreviewBox.classList.remove("is-cutin");
       void rosterPreviewBox.offsetWidth;
@@ -226,7 +230,7 @@ document.addEventListener("DOMContentLoaded", () => {
         <span class="index-row-num">${num}</span>
         <span class="index-row-name">${card.dataset.name}</span>
         <span class="index-row-role">${card.dataset.role || ""}</span>
-        <span class="index-row-go">PASS &nearr;</span>
+        <span class="index-row-go">STATUS &nearr;</span>
       `;
       const focusPreview = () => {
         rosterIndexList
@@ -269,9 +273,9 @@ document.addEventListener("DOMContentLoaded", () => {
       if (show) visibleCards.push(card);
     });
 
-    membersCountEl.textContent = `SHOWING ${String(
+    membersCountEl.textContent = `DISPLAYING ${String(
       visibleCards.length
-    ).padStart(2, "0")} / ${memberCards.length} SUBJECTS`;
+    ).padStart(2, "0")} / ${memberCards.length} SOCIAL LINKS`;
 
     const hasResults = visibleCards.length > 0;
     membersEmptyEl.hidden = hasResults;
@@ -316,7 +320,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  // Confidant Student Pass Modal
+  // Social Link Status Modal
   const memberModal = document.getElementById("member-modal");
   const memberModalCard = document.getElementById("member-modal-card");
   const memberModalImg = document.getElementById("member-modal-img");
@@ -341,15 +345,15 @@ document.addEventListener("DOMContentLoaded", () => {
     memberModalAbsen.textContent = `ABSEN NO. ${absenNum}`;
     memberModalName.textContent = card.dataset.name;
     memberModalRank.textContent = card.dataset.role
-      ? `CONFIDANT // ${card.dataset.role.toUpperCase()}`
-      : `CONFIDANT PASS // NO.${absenNum}`;
+      ? `SOCIAL LINK // ${card.dataset.role.toUpperCase()}`
+      : `SOCIAL LINK // NO.${absenNum}`;
 
     if (card.dataset.role) {
       const solid =
         card.dataset.role === "Chairman of the Class"
-          ? " role-stamp-solid"
+          ? " role-badge-solid"
           : "";
-      memberModalRole.innerHTML = `<span class="role-stamp${solid}">${card.dataset.role.toUpperCase()}</span>`;
+      memberModalRole.innerHTML = `<span class="role-badge${solid}">${card.dataset.role.toUpperCase()}</span>`;
     } else {
       memberModalRole.innerHTML = "";
     }
@@ -359,7 +363,6 @@ document.addEventListener("DOMContentLoaded", () => {
       "0"
     )} / ${String(visibleMembersForModal.length).padStart(2, "0")}`;
 
-    // Re-trigger snappy Confidant Slam
     if (!prefersReducedMotion) {
       memberModalCard.style.animation = "none";
       void memberModalCard.offsetWidth;
@@ -408,57 +411,52 @@ document.addEventListener("DOMContentLoaded", () => {
   applyMemberFilters();
 
   /* ========================================
-     5. 3-MODE FILM ARCHIVE + SHUTTER CHANNEL FX
+     5. P3R MEMORY GALLERY (SHOWCASE + WALL + FULL VIEW)
      ======================================== */
   const rawFrames = [
-    { id: 8, w: 1600, h: 1200, note: "jam pelajaran mode hp" },
-    { id: 2, w: 1280, h: 853, note: "mm23 throwback" },
-    { id: 3, w: 1280, h: 853, note: "bareng-bareng terus" },
-    { id: 4, w: 1600, h: 1200, note: "cerita di sekolah" },
-    { id: 5, w: 1600, h: 900, note: "wide shot kelas" },
-    { id: 6, w: 1600, h: 1200, note: "candid moment" },
-    { id: 7, w: 1600, h: 1200, note: "squad mm23" },
-    { id: 1, w: 1280, h: 853, note: "awal perjalanan" },
-    { id: 9, w: 1280, h: 853, note: "satu frame, satu keluarga" },
-    { id: 10, w: 1200, h: 1600, note: "selfie lab komputer" },
-    { id: 11, w: 1200, h: 1600, note: "portrait kenangan" },
-    { id: 12, w: 1280, h: 960, note: "momen gak terlupakan" },
-    { id: 13, w: 1600, h: 1200, note: "angkatan 16 solid" },
-    { id: 14, w: 1600, h: 1067, note: "flash night & batik pants" },
-    { id: 15, w: 1600, h: 1067, note: "karya & tawa" },
-    { id: 16, w: 1600, h: 1067, note: "dokumentasi mm23" },
-    { id: 17, w: 1600, h: 1067, note: "hari-hari terakhir" },
-    { id: 18, w: 1600, h: 1067, note: "we are family" },
-    { id: 20, w: 1600, h: 1067, note: "kebersamaan 2023-2026" },
-    { id: 21, w: 1600, h: 1067, note: "jeep squad trip!" },
-    { id: 22, w: 1600, h: 1067, note: "menuju kelulusan" },
-    { id: 23, w: 1600, h: 1067, note: "end of roll #16" },
+    { id: 8, w: 1600, h: 1200, note: "Jam Pelajaran Mode HP" },
+    { id: 2, w: 1280, h: 853, note: "MM23 Throwback" },
+    { id: 3, w: 1280, h: 853, note: "Bareng-Bareng Terus" },
+    { id: 4, w: 1600, h: 1200, note: "Cerita di Sekolah" },
+    { id: 5, w: 1600, h: 900, note: "Wide Shot Kelas" },
+    { id: 6, w: 1600, h: 1200, note: "Candid Moment" },
+    { id: 7, w: 1600, h: 1200, note: "Squad MM23" },
+    { id: 1, w: 1280, h: 853, note: "Awal Perjalanan" },
+    { id: 9, w: 1280, h: 853, note: "Satu Frame, Satu Keluarga" },
+    { id: 10, w: 1200, h: 1600, note: "Selfie Lab Komputer" },
+    { id: 11, w: 1200, h: 1600, note: "Portrait Kenangan" },
+    { id: 12, w: 1280, h: 960, note: "Momen Tak Terlupakan" },
+    { id: 13, w: 1600, h: 1200, note: "Angkatan 16 Solid" },
+    { id: 14, w: 1600, h: 1067, note: "Flash Night & Batik Pants" },
+    { id: 15, w: 1600, h: 1067, note: "Karya & Tawa" },
+    { id: 16, w: 1600, h: 1067, note: "Dokumentasi MM23" },
+    { id: 17, w: 1600, h: 1067, note: "Hari-Hari Terakhir" },
+    { id: 18, w: 1600, h: 1067, note: "We Are Family" },
+    { id: 20, w: 1600, h: 1067, note: "Kebersamaan 2023–2026" },
+    { id: 21, w: 1600, h: 1067, note: "Jeep Squad Trip!" },
+    { id: 22, w: 1600, h: 1067, note: "Menuju Kelulusan" },
+    { id: 23, w: 1600, h: 1067, note: "Final Chapter Gen 16" },
   ];
 
-  const tilts = [-2.2, 1.4, -1.1, 2.0, -1.8, 0.9, -0.8, 1.7];
-
   const memoriesData = rawFrames.map((item, idx) => {
-    const code = `${String(idx + 1).padStart(2, "0")}A`;
+    const num = String(idx + 1).padStart(2, "0");
     return {
       index: idx,
-      code,
-      label: `FRAME ${code}`,
+      num,
+      label: `MEMORY #${num}`,
       note: item.note,
       src: `img/optimized/memories/${item.id}.jpg`,
       thumb: `img/optimized/thumbs/${item.id}.jpg`,
-      downloadName: `MM2023-Frame-${code}.jpg`,
+      downloadName: `MM2023-Memory-${num}.jpg`,
       w: item.w,
       h: item.h,
-      tilt: tilts[idx % tilts.length],
-      tapeRot: idx % 2 === 0 ? -3.5 : 3,
     };
   });
 
   const galleryViewBtns = document.querySelectorAll(".gallery-view-btn");
   const viewPanels = {
-    film: document.getElementById("view-film"),
-    contact: document.getElementById("view-contact"),
-    scrapbook: document.getElementById("view-scrapbook"),
+    showcase: document.getElementById("view-showcase"),
+    wall: document.getElementById("view-wall"),
   };
 
   const galleryCounter = document.getElementById("gallery-counter");
@@ -474,16 +472,15 @@ document.addEventListener("DOMContentLoaded", () => {
   const spotlightPrev = document.getElementById("spotlight-prev");
   const spotlightNext = document.getElementById("spotlight-next");
   const spotlightProgressBar = document.getElementById("spotlight-progress-bar");
+  const stageFileCode = document.getElementById("stage-file-code");
   const spotlightCaptionIndex = document.getElementById("spotlight-caption-index");
   const spotlightCaptionMeta = document.getElementById("spotlight-caption-meta");
-  const filmEdgeCodeTop = document.getElementById("film-edge-code-top");
   const spotlightDownload = document.getElementById("spotlight-download");
   const spotlightExpand = document.getElementById("spotlight-expand");
   const filmstripTrack = document.getElementById("filmstrip-track");
-  const contactGrid = document.getElementById("contact-grid");
-  const scrapbookGrid = document.getElementById("scrapbook-grid");
+  const wallGrid = document.getElementById("wall-grid");
 
-  // Lightbox elements
+  // Fullscreen Lightbox
   const lightbox = document.getElementById("lightbox");
   const lightboxTitle = document.getElementById("lightbox-title");
   const lightboxCounter = document.getElementById("lightbox-counter");
@@ -498,77 +495,58 @@ document.addEventListener("DOMContentLoaded", () => {
   const lightboxStage = document.getElementById("lightbox-stage");
 
   let currentSlide = 0;
-  let activeGalleryMode = "film";
+  let activeGalleryMode = "showcase";
   let isAutoplay = false;
   let autoplayTimer = null;
   let progressInterval = null;
   const SLIDE_DURATION = 4200;
 
-  const filmstripBtns = [];
+  const thumbBtns = [];
   const lightboxThumbBtns = [];
 
   memoriesData.forEach((mem, i) => {
-    const fBtn = document.createElement("button");
-    fBtn.type = "button";
-    fBtn.className = "filmstrip-item" + (i === 0 ? " active" : "");
-    fBtn.setAttribute("aria-label", `Buka ${mem.label}`);
-    fBtn.innerHTML = `
+    // 1. Showcase Rail Thumb
+    const tBtn = document.createElement("button");
+    tBtn.type = "button";
+    tBtn.className = "p3-thumb" + (i === 0 ? " active" : "");
+    tBtn.setAttribute("aria-label", `Buka ${mem.label}`);
+    tBtn.innerHTML = `
       <img src="${mem.thumb}" alt="${mem.label}" loading="lazy" />
-      <span class="filmstrip-num">&#9656; ${mem.code}</span>
+      <span class="p3-thumb-no">${mem.num}</span>
     `;
-    fBtn.addEventListener("click", () => {
+    tBtn.addEventListener("click", () => {
       goToSlide(i);
       if (isAutoplay) restartAutoplayTimer();
     });
-    filmstripTrack.appendChild(fBtn);
-    filmstripBtns.push(fBtn);
+    filmstripTrack.appendChild(tBtn);
+    thumbBtns.push(tBtn);
 
-    const cCell = document.createElement("div");
-    cCell.className = "contact-cell";
-    cCell.tabIndex = 0;
-    cCell.setAttribute("role", "button");
-    cCell.setAttribute("aria-label", `Lihat ${mem.label} di Darkroom`);
-    cCell.innerHTML = `
-      <div class="contact-img-wrap">
-        <img src="${mem.thumb}" alt="${mem.label}" width="${mem.w}" height="${mem.h}" loading="lazy" />
+    // 2. P3R Memory Wall Card
+    const wCard = document.createElement("div");
+    wCard.className = "wall-card";
+    wCard.tabIndex = 0;
+    wCard.setAttribute("role", "button");
+    wCard.setAttribute("aria-label", `Buka ${mem.label} fullscreen`);
+    wCard.innerHTML = `
+      <div class="wall-img-box">
+        <img src="${mem.thumb}" alt="${mem.note}" width="${mem.w}" height="${mem.h}" loading="lazy" />
+        <span class="wall-no">${mem.num}</span>
       </div>
-      <div class="contact-cell-foot">
-        <span>&#9656; ${mem.code}</span>
-        <span>${mem.w}&times;${mem.h}</span>
+      <div class="wall-foot">
+        <span class="wall-title">${mem.note}</span>
+        <span class="wall-open">VIEW &nearr;</span>
       </div>
     `;
-    cCell.addEventListener("click", () => openLightbox(i));
-    cCell.addEventListener("keydown", (e) => {
+    wCard.addEventListener("click", () => openLightbox(i));
+    wCard.addEventListener("keydown", (e) => {
       if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
         openLightbox(i);
       }
     });
-    contactGrid.appendChild(cCell);
+    wallGrid.appendChild(wCard);
 
-    const sCard = document.createElement("div");
-    sCard.className = "scrap-print";
-    sCard.tabIndex = 0;
-    sCard.style.setProperty("--tilt", `${mem.tilt}deg`);
-    sCard.style.setProperty("--tape-rot", `${mem.tapeRot}deg`);
-    sCard.setAttribute("role", "button");
-    sCard.setAttribute("aria-label", `Lihat ${mem.label} fullscreen`);
-    sCard.innerHTML = `
-      <img src="${mem.thumb}" alt="${mem.label}" width="${mem.w}" height="${mem.h}" loading="lazy" />
-      <div class="scrap-caption">
-        <span class="scrap-hand">${mem.note}</span>
-        <span class="scrap-code">#${mem.code}</span>
-      </div>
-    `;
-    sCard.addEventListener("click", () => openLightbox(i));
-    sCard.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        openLightbox(i);
-      }
-    });
-    scrapbookGrid.appendChild(sCard);
-
+    // 3. Lightbox Strip Thumb
     const lBtn = document.createElement("button");
     lBtn.type = "button";
     lBtn.className = "lightbox-thumb" + (i === 0 ? " active" : "");
@@ -592,7 +570,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   };
 
-  const triggerShutterWipe = () => {
+  const triggerShutter = () => {
     if (!shutterWipe || prefersReducedMotion) return;
     shutterWipe.classList.remove("is-wiping");
     void shutterWipe.offsetWidth;
@@ -602,34 +580,31 @@ document.addEventListener("DOMContentLoaded", () => {
   const goToSlide = (idx, animate = true) => {
     currentSlide = (idx + memoriesData.length) % memoriesData.length;
     const mem = memoriesData[currentSlide];
-    const counterText = `${mem.code} / ${String(memoriesData.length).padStart(
-      2,
-      "0"
-    )}`;
+    const counterText = `${mem.num} / ${memoriesData.length}`;
 
     galleryCounter.textContent = counterText;
-    filmEdgeCodeTop.textContent = `▸ ${mem.code}`;
-    spotlightCaptionIndex.textContent = mem.label;
-    spotlightCaptionMeta.textContent = `${mem.note.toUpperCase()} — KLIK UNTUK DARKROOM`;
+    stageFileCode.textContent = `MEMORY // ${mem.num}`;
+    spotlightCaptionIndex.textContent = `${mem.label} — ${mem.note.toUpperCase()}`;
+    spotlightCaptionMeta.textContent = mem.note.toUpperCase();
     spotlightDownload.href = mem.src;
     spotlightDownload.download = mem.downloadName;
 
     if (animate && !prefersReducedMotion) {
-      triggerShutterWipe();
+      triggerShutter();
       spotlightImg.classList.add("is-switching");
       setTimeout(() => {
         spotlightImg.src = mem.src;
-        spotlightImg.alt = mem.label;
+        spotlightImg.alt = mem.note;
         spotlightBackdrop.src = mem.thumb;
         spotlightImg.classList.remove("is-switching");
-      }, 115);
+      }, 110);
     } else {
       spotlightImg.src = mem.src;
-      spotlightImg.alt = mem.label;
+      spotlightImg.alt = mem.note;
       spotlightBackdrop.src = mem.thumb;
     }
 
-    filmstripBtns.forEach((btn, i) => {
+    thumbBtns.forEach((btn, i) => {
       const active = i === currentSlide;
       btn.classList.toggle("active", active);
       if (active) {
@@ -647,12 +622,9 @@ document.addEventListener("DOMContentLoaded", () => {
     lightboxImg.classList.remove("zoomed");
     updateZoomButton(false);
     lightboxImg.src = mem.src;
-    lightboxImg.alt = mem.label;
+    lightboxImg.alt = mem.note;
     lightboxTitle.textContent = `${mem.label} — ${mem.note.toUpperCase()}`;
-    lightboxCounter.textContent = `${String(currentSlide + 1).padStart(
-      2,
-      "0"
-    )} / ${memoriesData.length}`;
+    lightboxCounter.textContent = counterText;
     lightboxDownload.href = mem.src;
     lightboxDownload.download = mem.downloadName;
 
@@ -682,7 +654,7 @@ document.addEventListener("DOMContentLoaded", () => {
       Object.entries(viewPanels).forEach(([key, panel]) => {
         panel.hidden = key !== activeGalleryMode;
       });
-      if (activeGalleryMode !== "film" && isAutoplay && lightbox.hidden) {
+      if (activeGalleryMode !== "showcase" && isAutoplay && lightbox.hidden) {
         stopAutoplay();
       }
     });
@@ -691,9 +663,9 @@ document.addEventListener("DOMContentLoaded", () => {
   const updateAutoplayButtons = (playing) => {
     autoplayBtn.classList.toggle("is-active", playing);
     autoplayBtn.setAttribute("aria-pressed", String(playing));
-    autoplayBtn.textContent = playing ? "❚❚ PAUSE" : "▶ ROLL";
+    autoplayBtn.textContent = playing ? "❚❚ PAUSE" : "▶ AUTO";
     lightboxAutoplay.classList.toggle("is-active", playing);
-    lightboxAutoplay.textContent = playing ? "❚❚ PAUSE" : "▶ ROLL";
+    lightboxAutoplay.textContent = playing ? "❚❚ PAUSE" : "▶ AUTO";
   };
 
   const restartAutoplayTimer = () => {
@@ -714,7 +686,7 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   const startAutoplay = () => {
-    if (activeGalleryMode !== "film" && lightbox.hidden) {
+    if (activeGalleryMode !== "showcase" && lightbox.hidden) {
       galleryViewBtns[0].click();
     }
     isAutoplay = true;
@@ -740,7 +712,7 @@ document.addEventListener("DOMContentLoaded", () => {
     while (randIdx === currentSlide && memoriesData.length > 1) {
       randIdx = Math.floor(Math.random() * memoriesData.length);
     }
-    if (activeGalleryMode !== "film" && lightbox.hidden) {
+    if (activeGalleryMode !== "showcase" && lightbox.hidden) {
       openLightbox(randIdx);
     } else {
       goToSlide(randIdx);
@@ -758,7 +730,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (isAutoplay) restartAutoplayTimer();
   });
 
-  // Darkroom Lightbox
+  // Fullscreen Viewer
   const updateZoomButton = (zoomed) => {
     lightboxZoom.classList.toggle("is-active", zoomed);
     lightboxZoom.textContent = zoomed ? "ZOOM -" : "ZOOM +";
@@ -859,7 +831,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   );
 
-  // Keyboard Navigation
+  // Keyboard Shortcuts
   document.addEventListener("keydown", (e) => {
     if (!lightbox.hidden) {
       if (e.key === "Escape") closeLightbox();
