@@ -126,8 +126,18 @@ document.addEventListener("DOMContentLoaded", () => {
   const openingCurtain = document.getElementById("opening-curtain");
   const openingEnterSound = document.getElementById("opening-enter-sound");
   const openingEnterSilent = document.getElementById("opening-enter-silent");
+  const openingTrackHint = document.getElementById("opening-track-hint");
   const bgmToggleBtn = document.getElementById("bgm-toggle-btn");
   const bgmLabel = document.getElementById("bgm-label");
+
+  const nowPlayingPill = document.getElementById("now-playing-pill");
+  const npStatus = document.getElementById("np-status");
+  const npTitle = document.getElementById("np-title");
+  const npProgressFill = document.getElementById("np-progress-fill");
+  const soundtrackBgmStatus = document.getElementById("soundtrack-bgm-status");
+  const soundtrackBgmTitle = document.getElementById("soundtrack-bgm-title");
+  const soundtrackBgmArtist = document.getElementById("soundtrack-bgm-artist");
+  const soundtrackBgmBtn = document.getElementById("soundtrack-bgm-btn");
 
   const floatingToggle = document.getElementById("floating-music-toggle");
   const floatingPanel = document.getElementById("floating-music-panel");
@@ -135,6 +145,19 @@ document.addEventListener("DOMContentLoaded", () => {
   const floatingIframe = document.getElementById("floating-spotify-iframe");
   const openFloatingBtn = document.getElementById("open-floating-player");
   const heroPlayJourney = document.getElementById("hero-play-journey");
+
+  // Sync song title & artist from <audio data-title data-artist>
+  const trackTitle =
+    (bgMusic && bgMusic.dataset.title) || "Hyehwadong (or Ssangmundong)";
+  const trackArtist =
+    (bgMusic && bgMusic.dataset.artist) || "Reply 1988 OST";
+
+  if (openingTrackHint) {
+    openingTrackHint.textContent = `♪ ${trackTitle} — ${trackArtist}`;
+  }
+  if (npTitle) npTitle.textContent = trackTitle;
+  if (soundtrackBgmTitle) soundtrackBgmTitle.textContent = trackTitle;
+  if (soundtrackBgmArtist) soundtrackBgmArtist.textContent = trackArtist;
 
   let spotifyLoaded = false;
   let audioAvailable = true;
@@ -150,16 +173,38 @@ document.addEventListener("DOMContentLoaded", () => {
         audioAvailable = false;
       });
     }
+    bgMusic.addEventListener("timeupdate", () => {
+      if (npProgressFill && bgMusic.duration > 0) {
+        const pct = (bgMusic.currentTime / bgMusic.duration) * 100;
+        npProgressFill.style.width = `${Math.min(100, pct)}%`;
+      }
+    });
   }
 
   const updateBgmUI = (playing) => {
-    if (!bgmToggleBtn) return;
-    bgmToggleBtn.classList.toggle("is-playing", playing);
-    const iconOff = bgmToggleBtn.querySelector("#bgm-icon-off");
-    const iconOn = bgmToggleBtn.querySelector("#bgm-icon-on");
-    if (iconOff) iconOff.hidden = playing;
-    if (iconOn) iconOn.hidden = !playing;
-    if (bgmLabel) bgmLabel.textContent = playing ? "Jeda" : "Musik";
+    if (bgmToggleBtn) {
+      bgmToggleBtn.classList.toggle("is-playing", playing);
+      const iconOff = bgmToggleBtn.querySelector("#bgm-icon-off");
+      const iconOn = bgmToggleBtn.querySelector("#bgm-icon-on");
+      if (iconOff) iconOff.hidden = playing;
+      if (iconOn) iconOn.hidden = !playing;
+      if (bgmLabel) bgmLabel.textContent = playing ? "Jeda" : "Musik";
+    }
+    if (nowPlayingPill) {
+      nowPlayingPill.classList.toggle("is-playing", playing);
+    }
+    if (npStatus) {
+      npStatus.textContent = playing ? "Sedang Diputar" : "Lagu Latar · Dijeda";
+    }
+    if (soundtrackBgmStatus) {
+      soundtrackBgmStatus.textContent = playing
+        ? "SEDANG DIPUTAR OTOMATIS"
+        : "LAGU LATAR HALAMAN";
+    }
+    if (soundtrackBgmBtn) {
+      soundtrackBgmBtn.textContent = playing ? "Jeda" : "Putar";
+      soundtrackBgmBtn.classList.toggle("active", playing);
+    }
   };
 
   const fadeAudioTo = (targetVol, durationMs = 1100, onDone) => {
@@ -250,7 +295,19 @@ document.addEventListener("DOMContentLoaded", () => {
     document.body.classList.remove("intro-locked");
     setTimeout(() => {
       openingCurtain.classList.add("is-done");
+      if (nowPlayingPill && audioAvailable) {
+        nowPlayingPill.classList.add("visible");
+      }
     }, 1050);
+  };
+
+  const toggleBgMusic = () => {
+    if (!bgMusic || !audioAvailable) {
+      setFloatingPlayer(!floatingPanel.classList.contains("open"));
+      return;
+    }
+    if (bgMusic.paused) startBgMusic();
+    else pauseBgMusic();
   };
 
   if (openingEnterSound) {
@@ -266,13 +323,16 @@ document.addEventListener("DOMContentLoaded", () => {
   if (bgmToggleBtn) {
     bgmToggleBtn.addEventListener("click", () => {
       closeMobileMenu();
-      if (!bgMusic || !audioAvailable) {
-        setFloatingPlayer(!floatingPanel.classList.contains("open"));
-        return;
-      }
-      if (bgMusic.paused) startBgMusic();
-      else pauseBgMusic();
+      toggleBgMusic();
     });
+  }
+
+  if (nowPlayingPill) {
+    nowPlayingPill.addEventListener("click", toggleBgMusic);
+  }
+
+  if (soundtrackBgmBtn) {
+    soundtrackBgmBtn.addEventListener("click", toggleBgMusic);
   }
 
   floatingToggle.addEventListener("click", () => {

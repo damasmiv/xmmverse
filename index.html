@@ -41,8 +41,14 @@
     <link rel="stylesheet" href="css/style.css" />
   </head>
   <body class="intro-locked">
-    <!-- Background Nostalgia Audio (taruh file MP3 di audio/theme.mp3) -->
-    <audio id="bg-music" loop preload="auto">
+    <!-- Background Nostalgia Audio (edit data-title & data-artist kalau ganti lagu) -->
+    <audio
+      id="bg-music"
+      loop
+      preload="metadata"
+      data-title="Hyehwadong (or Ssangmundong)"
+      data-artist="Reply 1988 OST · Ssangmundong Kids"
+    >
       <source src="audio/theme.mp3" type="audio/mpeg" />
     </audio>
 
@@ -75,6 +81,9 @@
             <i data-feather="volume-2"></i>
             <span>Buka Arsip &amp; Putar Lagu</span>
           </button>
+          <p class="opening-track-hint" id="opening-track-hint">
+            &#9834; Hyehwadong (or Ssangmundong) &mdash; Reply 1988 OST
+          </p>
           <button type="button" class="opening-silent" id="opening-enter-silent">
             Masuk tanpa suara
           </button>
@@ -292,6 +301,17 @@
                 samping, atau buka mini player di pojok layar agar musik tetap
                 menemani saat melihat foto-foto kita.
               </p>
+
+              <div class="bg-track-card">
+                <div class="bg-track-info">
+                  <span class="bg-track-kicker" id="soundtrack-bgm-status">LAGU LATAR HALAMAN</span>
+                  <strong id="soundtrack-bgm-title">Hyehwadong (or Ssangmundong)</strong>
+                  <span class="bg-track-artist" id="soundtrack-bgm-artist">Reply 1988 OST &middot; Ssangmundong Kids</span>
+                </div>
+                <button type="button" class="tab-btn" id="soundtrack-bgm-btn">
+                  Putar
+                </button>
+              </div>
 
               <div class="soundtrack-actions">
                 <a
@@ -808,6 +828,26 @@
         </p>
       </div>
     </footer>
+
+    <!-- Floating Now Playing Pill (Bottom-Left) -->
+    <button
+      type="button"
+      class="now-playing-pill"
+      id="now-playing-pill"
+      aria-label="Kontrol lagu latar: putar atau jeda"
+      title="Klik untuk Putar / Jeda lagu latar"
+    >
+      <span class="np-bars" aria-hidden="true">
+        <i></i><i></i><i></i>
+      </span>
+      <span class="np-text">
+        <span class="np-status" id="np-status">Lagu Latar · Dijeda</span>
+        <strong class="np-title" id="np-title">Hyehwadong (or Ssangmundong)</strong>
+      </span>
+      <span class="np-progress" aria-hidden="true">
+        <i id="np-progress-fill"></i>
+      </span>
+    </button>
 
     <!-- =====================================
          QUIET FLOATING DOCK (MINI SPOTIFY & TOP)
