@@ -7,15 +7,15 @@
       name="description"
       content="Multimedia 2023 (Angkatan 16, 2023–2026) — Digital Yearbook, Film Archive, Class Roster, and Mixtape."
     />
-    <meta name="theme-color" content="#292928" />
-    <title>MULTIMEDIA '23 — ISSUE 16 (2023–2026)</title>
+    <meta name="theme-color" content="#111110" />
+    <title>MULTIMEDIA '23 — CH.16 ARCHIVE (2023–2026)</title>
     <link rel="shortcut icon" type="image/x-icon" href="img/logoicon2-01.png" />
 
-    <!-- Typography: Bold Display + Technical Monospace + Handwritten Margin Notes -->
+    <!-- Fonts: Bold Display + Persona Condensed Impact + Technical Monospace -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=JetBrains+Mono:wght@400;600;700&family=Montserrat:wght@400;500;600;700;800;900&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,800;1,800;1,900&family=JetBrains+Mono:wght@400;600;700&family=Montserrat:ital,wght@0,400;0,600;0,700;0,800;0,900;1,800;1,900&display=swap"
       rel="stylesheet"
     />
 
@@ -26,37 +26,58 @@
     <link rel="stylesheet" href="css/style.css" />
   </head>
   <body>
+    <!-- Broadcast / Persona Opening Intro Splash (~1s, click to skip) -->
+    <div class="persona-intro" id="persona-intro" aria-hidden="true">
+      <div class="intro-curtain intro-curtain-top"></div>
+      <div class="intro-curtain intro-curtain-bottom"></div>
+      <div class="intro-crt-line"></div>
+      <div class="intro-banner">
+        <div class="intro-smpte smpte-strip"></div>
+        <div class="intro-banner-inner">
+          <span class="intro-ch">CH.16 // ON AIR</span>
+          <strong class="intro-title">MULTIMEDIA <em>2023</em></strong>
+          <span class="intro-sub">2023 &ndash; 2026 ARCHIVE</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Fast Diagonal Persona Slash Overlay on Navbar Jump -->
+    <div class="persona-slash" id="persona-slash" aria-hidden="true">
+      <div class="slash-blade slash-blade-main"></div>
+      <div class="slash-blade slash-blade-sub"></div>
+    </div>
+
     <!-- Subtle Analog Film Grain Overlay -->
     <div class="film-grain" aria-hidden="true"></div>
 
-    <!-- Top Thin Hairline Scroll Meter -->
+    <!-- Top Scroll Progress Meter -->
     <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
 
     <!-- Mobile Drawer Backdrop -->
     <div class="nav-overlay" id="nav-overlay" aria-hidden="true"></div>
 
-    <!-- Editorial Header Bar -->
+    <!-- Editorial x Persona Header Bar -->
     <header class="navbar" id="navbar">
       <a href="#home" class="navbar-logo" aria-label="MULTIMEDIA 2023 Home">
-        <span class="logo-code">[16]</span>
+        <span class="logo-code">CH.16</span>
         <span class="logo-text">MULTIMEDIA<em>2023</em></span>
       </a>
 
       <nav class="navbar-nav" id="navbar-nav" aria-label="Primary navigation">
         <a href="#home" class="nav-link active">
-          <span class="nav-idx">00</span> Home
+          <span class="nav-link-inner"><span class="nav-idx">00</span> Home</span>
         </a>
         <a href="#about" class="nav-link">
-          <span class="nav-idx">01</span> About
+          <span class="nav-link-inner"><span class="nav-idx">01</span> About</span>
         </a>
         <a href="#soundtrack" class="nav-link">
-          <span class="nav-idx">02</span> Mixtape
+          <span class="nav-link-inner"><span class="nav-idx">02</span> Mixtape</span>
         </a>
         <a href="#members" class="nav-link">
-          <span class="nav-idx">03</span> Roster
+          <span class="nav-link-inner"><span class="nav-idx">03</span> Roster</span>
         </a>
         <a href="#memories" class="nav-link">
-          <span class="nav-idx">04</span> Archive
+          <span class="nav-link-inner"><span class="nav-idx">04</span> Archive</span>
         </a>
         <a
           href="https://www.instagram.com/xii.mmverse/"
@@ -64,7 +85,7 @@
           rel="noopener noreferrer"
           class="nav-link nav-link-ext"
         >
-          @xii.mmverse &nearr;
+          <span class="nav-link-inner">@xii.mmverse &nearr;</span>
         </a>
       </nav>
 
@@ -76,7 +97,7 @@
           class="tool-tag"
           title="Kirim pesan anonim via NGL"
         >
-          NGL &nearr;
+          <span>NGL &nearr;</span>
         </a>
         <button
           type="button"
@@ -84,7 +105,7 @@
           id="nav-tape-btn"
           title="Buka Mini Player Spotify"
         >
-          <span class="rec-dot" aria-hidden="true"></span> TAPE
+          <span><i class="rec-dot" aria-hidden="true"></i> TAPE</span>
         </button>
         <button
           type="button"
@@ -102,10 +123,10 @@
 
     <main>
       <!-- =====================================
-           HERO — CAMERA VIEWFINDER COVER PAGE
+           HERO — VIEWFINDER x PERSONA CALENDAR COVER
            ===================================== -->
       <section class="hero" id="home">
-        <!-- Viewfinder Corner Brackets -->
+        <!-- Viewfinder Corner Brackets + Halftone Accent -->
         <div class="vf-frame" aria-hidden="true">
           <span class="vf-corner vf-tl"></span>
           <span class="vf-corner vf-tr"></span>
@@ -113,22 +134,36 @@
           <span class="vf-corner vf-br"></span>
           <span class="vf-crosshair"></span>
         </div>
+        <div class="hero-halftone" aria-hidden="true"></div>
 
         <div class="hero-inner">
-          <!-- Camera HUD Top Strip -->
-          <div class="hero-hud-top">
-            <div class="hud-group">
-              <span class="hud-rec"><i aria-hidden="true"></i> REC</span>
-              <span>ARCHIVE // GEN 16</span>
+          <!-- Top Row: Broadcast HUD Left + Persona Calendar Stamp Right -->
+          <div class="hero-top-row">
+            <div class="hero-hud-left">
+              <div class="hud-line">
+                <span class="hud-rec"><i aria-hidden="true"></i> ON AIR</span>
+                <span>SMK ARIYA METTA</span>
+              </div>
+              <div class="hud-sub">MULTIMEDIA // ANGKATAN 16</div>
+              <div class="hud-smpte smpte-strip" aria-hidden="true"></div>
             </div>
-            <div class="hud-group hud-right">
-              <span>SMK ARIYA METTA</span>
-              <span class="hud-sep">/</span>
-              <span>JUL 2023 &mdash; MAY 05, 2026</span>
+
+            <!-- Signature Persona Calendar Widget -->
+            <div class="p-calendar" aria-label="Tanggal kelulusan 5 Mei 2026">
+              <div class="p-cal-date">
+                <span class="p-cal-month">05</span>
+                <span class="p-cal-slash">/</span>
+                <span class="p-cal-day">05</span>
+              </div>
+              <div class="p-cal-meta">
+                <span class="p-cal-dow">TUE</span>
+                <span class="p-cal-year">2026</span>
+                <span class="p-cal-status">&#9733; GRADUATED</span>
+              </div>
             </div>
           </div>
 
-          <!-- Editorial Cover Headline (Asymmetric Bottom-Anchored) -->
+          <!-- Asymmetric Bottom Editorial Headline -->
           <div class="hero-main">
             <div class="hero-title-block">
               <p class="hero-handnote">
@@ -139,7 +174,9 @@
                 <span class="h1-line h1-year-row">
                   <span class="h1-year">2023</span>
                   <span class="h1-stamp">
-                    CLASS OF<br />2023&ndash;2026<br />22 STUDENTS
+                    <b>GEN 16</b>
+                    <span>2023&ndash;2026</span>
+                    <span>22 STUDENTS</span>
                   </span>
                 </span>
               </h1>
@@ -148,53 +185,54 @@
             <div class="hero-bottom-bar">
               <div class="hero-cta-group">
                 <a href="#memories" class="btn-solid">
-                  <span>OPEN FILM ARCHIVE</span>
-                  <span class="btn-arrow">&rarr;</span>
+                  <span class="btn-label">OPEN FILM ARCHIVE &rarr;</span>
                 </a>
                 <a href="#soundtrack" class="btn-wire">
-                  <span>PLAY CLASS MIXTAPE</span>
-                  <span class="btn-arrow">&darr;</span>
+                  <span class="btn-label">PLAY CLASS MIXTAPE &darr;</span>
                 </a>
               </div>
 
               <div class="hero-specs">
-                <div><span class="spec-k">ROLL</span> <strong>#16</strong></div>
-                <div><span class="spec-k">CAST</span> <strong>22</strong></div>
+                <div><span class="spec-k">CHANNEL</span> <strong>16</strong></div>
+                <div><span class="spec-k">PARTY</span> <strong>22</strong></div>
                 <div><span class="spec-k">FRAMES</span> <strong>22</strong></div>
-                <div><span class="spec-k">STATUS</span> <strong>GRADUATED</strong></div>
+                <div><span class="spec-k">ARC</span> <strong>2023&ndash;26</strong></div>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- Editorial Yellow Marquee Strip -->
-      <div class="marquee-band" aria-hidden="true">
-        <div class="marquee-track">
-          <div class="marquee-content">
-            <span>MULTIMEDIA 2023</span>
-            <span class="mx">&times;</span>
-            <span>ANGKATAN 16</span>
-            <span class="mx">&times;</span>
-            <span>22 SISWA / SISWI</span>
-            <span class="mx">&times;</span>
-            <span>JULI 2023 &mdash; 5 MEI 2026</span>
-            <span class="mx">&times;</span>
-            <span>WE&rsquo;RE MULTIMEDIA, WE ARE FAMILY</span>
-            <span class="mx">&times;</span>
+      <!-- Slanted Persona Yellow Marquee + SMPTE Broadcast Edge -->
+      <div class="marquee-stage" aria-hidden="true">
+        <div class="marquee-band">
+          <div class="marquee-track">
+            <div class="marquee-content">
+              <span>MULTIMEDIA 2023</span>
+              <span class="mx">&#9733;</span>
+              <span>ANGKATAN 16</span>
+              <span class="mx">&#9733;</span>
+              <span>22 SISWA / SISWI</span>
+              <span class="mx">&#9733;</span>
+              <span>JULI 2023 &mdash; 5 MEI 2026</span>
+              <span class="mx">&#9733;</span>
+              <span>WE&rsquo;RE MULTIMEDIA, WE ARE FAMILY</span>
+              <span class="mx">&#9733;</span>
+            </div>
+            <div class="marquee-content">
+              <span>MULTIMEDIA 2023</span>
+              <span class="mx">&#9733;</span>
+              <span>ANGKATAN 16</span>
+              <span class="mx">&#9733;</span>
+              <span>22 SISWA / SISWI</span>
+              <span class="mx">&#9733;</span>
+              <span>JULI 2023 &mdash; 5 MEI 2026</span>
+              <span class="mx">&#9733;</span>
+              <span>WE&rsquo;RE MULTIMEDIA, WE ARE FAMILY</span>
+              <span class="mx">&#9733;</span>
+            </div>
           </div>
-          <div class="marquee-content">
-            <span>MULTIMEDIA 2023</span>
-            <span class="mx">&times;</span>
-            <span>ANGKATAN 16</span>
-            <span class="mx">&times;</span>
-            <span>22 SISWA / SISWI</span>
-            <span class="mx">&times;</span>
-            <span>JULI 2023 &mdash; 5 MEI 2026</span>
-            <span class="mx">&times;</span>
-            <span>WE&rsquo;RE MULTIMEDIA, WE ARE FAMILY</span>
-            <span class="mx">&times;</span>
-          </div>
+          <div class="smpte-strip"></div>
         </div>
       </div>
 
@@ -205,20 +243,21 @@
         <div class="wrap">
           <div class="chapter-head reveal">
             <div class="chapter-title-wrap">
-              <span class="chapter-num">01</span>
+              <div class="chapter-badge"><span>01</span></div>
               <div>
                 <p class="chapter-kicker">KAMI ANGKATAN 16 &bull; 2023&ndash;2026</p>
                 <h2>About <span>Multimedia 2023</span></h2>
               </div>
             </div>
             <div class="chapter-meta">
-              <span>YEARBOOK ENTRY</span>
+              <span>PROLOGUE // YEARBOOK</span>
               <span>EST. 07/2023 &mdash; GRAD. 05/05/2026</span>
             </div>
+            <div class="chapter-smpte smpte-strip" aria-hidden="true"></div>
           </div>
 
           <div class="about-spread">
-            <!-- Left: Analog Taped Zine Poster -->
+            <!-- Left: Taped Analog Poster -->
             <figure class="poster-artifact reveal">
               <span class="tape-strip tape-top-left" aria-hidden="true"></span>
               <span class="tape-strip tape-top-right" aria-hidden="true"></span>
@@ -231,13 +270,13 @@
                   loading="lazy"
                 />
                 <figcaption class="poster-foot">
-                  <span class="poster-code">FIG. 01 // ARTWORK BY MM23</span>
-                  <span class="poster-doodle">Bandung TV &mdash; best trip! &#9733;</span>
+                  <span class="poster-code">FIG. 01 // BANDUNG TV TRIP</span>
+                  <span class="poster-doodle">never forget this day! &#9733;</span>
                 </figcaption>
               </div>
             </figure>
 
-            <!-- Right: Editorial Story + Swiss Hairline Ledger -->
+            <!-- Right: Story + Handwritten Motto + Hairline Spec Ledger -->
             <div class="about-editorial reveal">
               <p class="editorial-lead">
                 Dua puluh dua kepala dengan mimpi besar, tiga tahun cerita, dan
@@ -261,17 +300,17 @@
               </div>
 
               <div class="handwritten-quote">
-                <span>&ldquo;We&rsquo;re Multimedia, We Are Family.&rdquo;</span>
+                <b class="quote-speaker">MM2023 // CLASS MOTTO</b>
+                <span>&ldquo;WE&rsquo;RE MULTIMEDIA, WE ARE FAMILY.&rdquo;</span>
               </div>
 
-              <!-- Swiss Hairline Spec Ledger (No generic icon boxes) -->
               <dl class="spec-ledger">
                 <div class="ledger-cell">
-                  <dt>ANGGOTA</dt>
+                  <dt>PARTY SIZE</dt>
                   <dd>22 <span>Siswa/i</span></dd>
                 </div>
                 <div class="ledger-cell">
-                  <dt>MASA STUDI</dt>
+                  <dt>CHAPTER ARC</dt>
                   <dd>3 THN <span>2023&ndash;2026</span></dd>
                 </div>
                 <div class="ledger-cell">
@@ -279,7 +318,7 @@
                   <dd>3&times; <span>Tetap Solid</span></dd>
                 </div>
                 <div class="ledger-cell">
-                  <dt>LULUS RESMI</dt>
+                  <dt>CLEAR DATE</dt>
                   <dd>05 MEI <span>2026</span></dd>
                 </div>
               </dl>
@@ -295,16 +334,17 @@
         <div class="wrap">
           <div class="chapter-head reveal">
             <div class="chapter-title-wrap">
-              <span class="chapter-num">02</span>
+              <div class="chapter-badge"><span>02</span></div>
               <div>
                 <p class="chapter-kicker">SIDE A &bull; OFFICIAL CLASS PLAYLIST</p>
                 <h2>Our <span>Mixtape</span></h2>
               </div>
             </div>
             <div class="chapter-meta">
-              <span>FORMAT: SPOTIFY STREAM</span>
+              <span>BROADCAST OST // SPOTIFY</span>
               <span>CAT. NO: MM23-OST-01</span>
             </div>
+            <div class="chapter-smpte smpte-strip" aria-hidden="true"></div>
           </div>
 
           <div class="soundtrack-grid">
@@ -314,6 +354,7 @@
                   <span>C-90 // HIGH BIAS</span>
                   <span>MM2023 SOUNDTRACK</span>
                 </div>
+                <div class="smpte-strip" aria-hidden="true"></div>
                 <p class="cassette-hand">
                   lagu-lagu wajib buat nemenin scroll kenangan &#9835;
                 </p>
@@ -322,8 +363,8 @@
               <p class="liner-copy">
                 Playlist racikan anak-anak Multimedia 2023. Putar langsung dari
                 deck di samping atau keluarkan <strong>Mini Tape</strong> di
-                pojok layar biar musiknya tetap nemenin pas lo buka galeri dan
-                daftar anggota.
+                pojok layar biar musiknya tetap jalan pas lo jelajahi roster dan
+                galeri.
               </p>
 
               <div class="liner-actions">
@@ -333,22 +374,20 @@
                   rel="noopener noreferrer"
                   class="btn-solid"
                 >
-                  <span>OPEN ON SPOTIFY</span>
-                  <span class="btn-arrow">&nearr;</span>
+                  <span class="btn-label">OPEN ON SPOTIFY &nearr;</span>
                 </a>
                 <button
                   type="button"
                   class="btn-wire"
                   id="open-floating-player"
                 >
-                  <span>DOCK MINI TAPE</span>
-                  <span class="btn-arrow">&#9834;</span>
+                  <span class="btn-label">DOCK MINI TAPE &#9834;</span>
                 </button>
               </div>
 
               <p class="liner-footnote">
-                * Login akun Spotify di browser untuk pemutaran lagu penuh;
-                tanpa login, Spotify memutar preview 30 detik.
+                * Login akun Spotify di browser untuk pemutaran penuh; tanpa
+                login, Spotify memutar preview 30 detik.
               </p>
             </div>
 
@@ -358,10 +397,11 @@
                   <i class="eq-bars" aria-hidden="true">
                     <b></b><b></b><b></b>
                   </i>
-                  DECK A // SPOTIFY EMBED
+                  DECK A // NOW STREAMING
                 </span>
                 <span class="deck-code">44.1 kHz STEREO</span>
               </div>
+              <div class="smpte-strip" aria-hidden="true"></div>
               <div class="deck-slot">
                 <iframe
                   title="Multimedia 2023 Spotify Playlist"
@@ -379,25 +419,26 @@
       </section>
 
       <!-- =====================================
-           03 / MEMBERS — YEARBOOK ROSTER & INDEX
+           03 / MEMBERS — CONFIDANT ROSTER & CUT-IN INDEX
            ===================================== -->
       <section id="members" class="section members">
         <div class="wrap">
           <div class="chapter-head reveal">
             <div class="chapter-title-wrap">
-              <span class="chapter-num">03</span>
+              <div class="chapter-badge"><span>03</span></div>
               <div>
-                <p class="chapter-kicker">CAST &amp; CREW &bull; 22 STUDENTS</p>
+                <p class="chapter-kicker">SOCIAL LINKS &bull; 22 STUDENTS</p>
                 <h2>MM2023 <span>Roster</span></h2>
               </div>
             </div>
             <div class="chapter-meta">
               <span>ABSEN 01&ndash;22</span>
-              <span>CLICK ENTRY FOR PASS</span>
+              <span>HOVER INDEX FOR CUT-IN</span>
             </div>
+            <div class="chapter-smpte smpte-strip" aria-hidden="true"></div>
           </div>
 
-          <!-- Sharp Editorial Control Strip -->
+          <!-- Sharp Persona Control Strip -->
           <div class="roster-bar reveal">
             <div class="roster-search">
               <span class="search-prefix">FIND://</span>
@@ -450,7 +491,7 @@
                   role="tab"
                   aria-selected="false"
                 >
-                  INDEX
+                  CUT-IN INDEX
                 </button>
               </div>
             </div>
@@ -458,10 +499,10 @@
 
           <div class="roster-status-line">
             <span id="members-count">SHOWING 22 / 22 SUBJECTS</span>
-            <span class="roster-hint">Klik foto atau nama untuk detail</span>
+            <span class="roster-hint">&#9656; MODE [CUT-IN INDEX] ATAU KLIK KARTU UNTUK CONFIDANT PASS</span>
           </div>
 
-          <!-- VIEW A: Tactile Yearbook Print Cards -->
+          <!-- VIEW A: Yearbook Print Cards -->
           <div class="members-grid" id="members-grid">
             <article class="member-card" data-absen="1" data-name="Agga Dipo" data-role="" data-officer="false" data-img="img/members/dipo.jpg" tabindex="0">
               <div class="member-photo-box">
@@ -713,18 +754,21 @@
             </article>
           </div>
 
-          <!-- VIEW B: Swiss Editorial Directory Index + Sticky Hover Preview -->
+          <!-- VIEW B: Persona Diagonal Cut-In Index -->
           <div class="roster-index-layout" id="members-index-wrap" hidden>
             <div class="roster-index-list" id="roster-index-list"></div>
-            <aside class="roster-index-preview" aria-label="Preview foto anggota">
-              <div class="preview-card-sticky">
-                <div class="preview-vf-box">
+            <aside class="roster-index-preview" aria-label="Persona Cut-In Preview">
+              <div class="preview-card-sticky" id="roster-preview-box">
+                <div class="preview-cutin-stage">
+                  <div class="cutin-flash" id="cutin-flash" aria-hidden="true"></div>
                   <img src="img/members/dipo.jpg" alt="Agga Dipo" id="roster-preview-img" />
+                  <span class="cutin-tag" id="roster-preview-code">NO.01</span>
                 </div>
                 <div class="preview-meta">
-                  <span class="preview-code" id="roster-preview-code">ABSEN // 01</span>
-                  <strong id="roster-preview-name">Agga Dipo</strong>
-                  <span class="preview-role" id="roster-preview-role">MM2023 MEMBER</span>
+                  <div class="preview-name-ribbon">
+                    <strong id="roster-preview-name">Agga Dipo</strong>
+                  </div>
+                  <span class="preview-role" id="roster-preview-role">MM2023 CONFIDANT</span>
                 </div>
               </div>
             </aside>
@@ -737,13 +781,13 @@
       </section>
 
       <!-- =====================================
-           04 / ARCHIVE — 35MM FILM + CONTACT SHEET + SCRAPBOOK
+           04 / ARCHIVE — 35MM ROLL + CONTACT SHEET + SCRAPBOOK
            ===================================== -->
       <section id="memories" class="section section-dark memories">
         <div class="wrap">
           <div class="chapter-head reveal">
             <div class="chapter-title-wrap">
-              <span class="chapter-num">04</span>
+              <div class="chapter-badge"><span>04</span></div>
               <div>
                 <p class="chapter-kicker">ROLL #16 &bull; 22 EXPOSURES</p>
                 <h2>Memories <span>Archive</span></h2>
@@ -753,6 +797,7 @@
               <span>MM23 400TX FILM</span>
               <span>3 VIEW MODES + DARKROOM</span>
             </div>
+            <div class="chapter-smpte smpte-strip" aria-hidden="true"></div>
           </div>
 
           <!-- Gallery Mode & Tool Bar -->
@@ -783,7 +828,7 @@
                 role="tab"
                 aria-selected="false"
               >
-                03 / SCRAPBOOK
+                03 / MEMORY PRINTS
               </button>
             </div>
 
@@ -807,9 +852,8 @@
               <div class="film-edge film-edge-top" aria-hidden="true">
                 <span>MM23 400TX</span>
                 <span id="film-edge-code-top">&#9656; 01A</span>
-                <span>ANGKATAN 16</span>
+                <span>CH.16 // ANGKATAN 16</span>
                 <span>2023&ndash;2026</span>
-                <span class="sprocket-row"></span>
               </div>
 
               <div class="film-stage" id="spotlight-stage">
@@ -820,6 +864,9 @@
                   id="spotlight-backdrop"
                   aria-hidden="true"
                 />
+
+                <!-- Persona Diagonal Shutter Wipe FX -->
+                <div class="shutter-wipe" id="shutter-wipe" aria-hidden="true"></div>
 
                 <div class="film-stage-media" id="spotlight-click-zoom" title="Klik untuk Darkroom Fullscreen">
                   <img
@@ -860,7 +907,7 @@
                 <div class="film-edge-actions">
                   <a
                     href="img/optimized/memories/8.jpg"
-                    download="MM2023-Frame-01.jpg"
+                    download="MM2023-Frame-01A.jpg"
                     class="edge-action-btn"
                     id="spotlight-download"
                   >
@@ -892,10 +939,10 @@
             <div class="contact-sheet-grid" id="contact-grid"></div>
           </div>
 
-          <!-- MODE 3: Analog Scrapbook / Taped Lab Prints -->
+          <!-- MODE 3: Persona Memory Prints -->
           <div class="gallery-panel" id="view-scrapbook" hidden>
             <p class="scrapbook-note">
-              &darr; klik foto cetak mana saja buat lihat resolusi penuh &amp; download
+              &#9656; KLIK FOTO MANA SAJA UNTUK DARKROOM VIEW &amp; DOWNLOAD
             </p>
             <div class="scrapbook-wall" id="scrapbook-grid"></div>
           </div>
@@ -907,10 +954,11 @@
          EDITORIAL BACK COVER / FOOTER
          ===================================== -->
     <footer class="footer">
+      <div class="smpte-strip footer-smpte" aria-hidden="true"></div>
       <div class="wrap">
         <div class="footer-top">
           <div class="footer-big-title">
-            <span class="footer-issue">END OF ROLL // ISSUE 16</span>
+            <span class="footer-issue">END OF BROADCAST // CH.16</span>
             <div class="footer-wordmark">MULTIMEDIA<span>&rsquo;23</span></div>
           </div>
           <p class="footer-hand">
@@ -1007,6 +1055,7 @@
               </button>
             </div>
           </div>
+          <div class="smpte-strip" aria-hidden="true"></div>
           <div class="tape-panel-body">
             <iframe
               id="floating-spotify-iframe"
@@ -1028,14 +1077,15 @@
           aria-expanded="false"
           aria-controls="floating-music-panel"
         >
-          <span class="rec-dot" aria-hidden="true"></span>
-          <span>MIXTAPE</span>
+          <span class="btn-label">
+            <i class="rec-dot" aria-hidden="true"></i> MIXTAPE
+          </span>
         </button>
       </div>
     </div>
 
     <!-- =====================================
-         STUDENT PASS MODAL (MEMBERS)
+         CONFIDANT STUDENT PASS MODAL
          ===================================== -->
     <div
       class="modal-overlay"
@@ -1045,13 +1095,14 @@
       aria-labelledby="member-modal-name"
       hidden
     >
-      <div class="pass-card">
+      <div class="pass-card" id="member-modal-card">
         <div class="pass-header">
-          <span>STUDENT ARCHIVE PASS // GEN 16</span>
+          <span id="member-modal-rank">CONFIDANT PASS // GEN 16</span>
           <button type="button" class="pass-close" id="member-modal-close" aria-label="Tutup">
             [ESC] &times;
           </button>
         </div>
+        <div class="smpte-strip" aria-hidden="true"></div>
 
         <div class="pass-body">
           <div class="pass-photo-frame">
@@ -1064,6 +1115,7 @@
             <div class="pass-meta-rows">
               <div><span>CLASS</span><strong>MULTIMEDIA 2023</strong></div>
               <div><span>PERIOD</span><strong>2023 &ndash; 2026</strong></div>
+              <div><span>BOND</span><strong>RANK MAX &#9733;</strong></div>
             </div>
           </div>
         </div>

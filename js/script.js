@@ -3,6 +3,48 @@ document.addEventListener("DOMContentLoaded", () => {
     feather.replace();
   }
 
+  const prefersReducedMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)"
+  ).matches;
+
+  /* ========================================
+     0. PERSONA BROADCAST INTRO & NAV SLASH FX
+     ======================================== */
+  const personaIntro = document.getElementById("persona-intro");
+  const personaSlash = document.getElementById("persona-slash");
+
+  const finishIntro = () => {
+    if (!personaIntro || personaIntro.classList.contains("is-done")) return;
+    personaIntro.classList.add("is-exiting");
+    document.body.classList.add("hero-ready");
+    setTimeout(() => {
+      personaIntro.classList.add("is-done");
+    }, 480);
+  };
+
+  if (personaIntro) {
+    if (prefersReducedMotion) {
+      personaIntro.classList.add("is-done");
+      document.body.classList.add("hero-ready");
+    } else {
+      const introTimer = setTimeout(finishIntro, 820);
+      personaIntro.addEventListener("click", () => {
+        clearTimeout(introTimer);
+        finishIntro();
+      });
+    }
+  } else {
+    document.body.classList.add("hero-ready");
+  }
+
+  const triggerNavSlash = () => {
+    if (!personaSlash || prefersReducedMotion) return;
+    personaSlash.classList.remove("is-firing");
+    void personaSlash.offsetWidth;
+    personaSlash.classList.add("is-firing");
+    setTimeout(() => personaSlash.classList.remove("is-firing"), 420);
+  };
+
   /* ========================================
      1. NAVBAR, SCROLL SPY & PROGRESS METER
      ======================================== */
@@ -29,7 +71,12 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   navOverlay.addEventListener("click", closeMobileMenu);
-  navLinks.forEach((link) => link.addEventListener("click", closeMobileMenu));
+  navLinks.forEach((link) =>
+    link.addEventListener("click", () => {
+      closeMobileMenu();
+      triggerNavSlash();
+    })
+  );
 
   const updateOnScroll = () => {
     const scrollY = window.scrollY;
@@ -58,14 +105,15 @@ document.addEventListener("DOMContentLoaded", () => {
   updateOnScroll();
 
   backToTopBtn.addEventListener("click", () => {
+    triggerNavSlash();
     window.scrollTo({ top: 0, behavior: "smooth" });
   });
 
   /* ========================================
-     2. SUBTLE REVEAL ON SCROLL
+     2. KINETIC SCROLL REVEAL
      ======================================== */
   const revealEls = document.querySelectorAll(".reveal");
-  if ("IntersectionObserver" in window) {
+  if ("IntersectionObserver" in window && !prefersReducedMotion) {
     const obs = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -122,11 +170,12 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   /* ========================================
-     4. ROSTER: PRINTS + EDITORIAL INDEX + PASS MODAL
+     4. ROSTER: PRINTS + PERSONA CUT-IN INDEX + CONFIDANT PASS
      ======================================== */
   const membersGrid = document.getElementById("members-grid");
   const membersIndexWrap = document.getElementById("members-index-wrap");
   const rosterIndexList = document.getElementById("roster-index-list");
+  const rosterPreviewBox = document.getElementById("roster-preview-box");
   const rosterPreviewImg = document.getElementById("roster-preview-img");
   const rosterPreviewCode = document.getElementById("roster-preview-code");
   const rosterPreviewName = document.getElementById("roster-preview-name");
@@ -144,17 +193,26 @@ document.addEventListener("DOMContentLoaded", () => {
   let activeFilter = "all";
   let activeSort = "absen";
   let activeRosterView = "cards";
+  let lastCutInAbsen = null;
 
-  const updateIndexPreview = (card) => {
+  const updateIndexPreview = (card, animate = true) => {
     if (!card) return;
     const num = String(card.dataset.absen).padStart(2, "0");
     rosterPreviewImg.src = card.dataset.img;
     rosterPreviewImg.alt = card.dataset.name;
-    rosterPreviewCode.textContent = `ABSEN // ${num}`;
+    rosterPreviewCode.textContent = `NO.${num}`;
     rosterPreviewName.textContent = card.dataset.name;
     rosterPreviewRole.textContent = card.dataset.role
-      ? card.dataset.role.toUpperCase()
-      : "MM2023 MEMBER";
+      ? `★ ${card.dataset.role.toUpperCase()}`
+      : "MM2023 CONFIDANT";
+
+    // Trigger Persona diagonal Cut-In flash when switching subject
+    if (animate && !prefersReducedMotion && lastCutInAbsen !== num) {
+      rosterPreviewBox.classList.remove("is-cutin");
+      void rosterPreviewBox.offsetWidth;
+      rosterPreviewBox.classList.add("is-cutin");
+    }
+    lastCutInAbsen = num;
   };
 
   const renderIndexList = (visibleCards) => {
@@ -175,7 +233,7 @@ document.addEventListener("DOMContentLoaded", () => {
           .querySelectorAll(".index-row")
           .forEach((r) => r.classList.remove("is-focused"));
         row.classList.add("is-focused");
-        updateIndexPreview(card);
+        updateIndexPreview(card, true);
       };
       row.addEventListener("mouseenter", focusPreview);
       row.addEventListener("focus", focusPreview);
@@ -183,7 +241,7 @@ document.addEventListener("DOMContentLoaded", () => {
       rosterIndexList.appendChild(row);
     });
     if (visibleCards.length > 0) {
-      updateIndexPreview(visibleCards[0]);
+      updateIndexPreview(visibleCards[0], false);
     }
   };
 
@@ -258,12 +316,14 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  // Student Archive Pass Modal
+  // Confidant Student Pass Modal
   const memberModal = document.getElementById("member-modal");
+  const memberModalCard = document.getElementById("member-modal-card");
   const memberModalImg = document.getElementById("member-modal-img");
   const memberModalAbsen = document.getElementById("member-modal-absen");
   const memberModalName = document.getElementById("member-modal-name");
   const memberModalRole = document.getElementById("member-modal-role");
+  const memberModalRank = document.getElementById("member-modal-rank");
   const memberModalCounter = document.getElementById("member-modal-counter");
   const memberModalClose = document.getElementById("member-modal-close");
   const memberModalPrev = document.getElementById("member-modal-prev");
@@ -280,6 +340,9 @@ document.addEventListener("DOMContentLoaded", () => {
     memberModalImg.alt = card.dataset.name;
     memberModalAbsen.textContent = `ABSEN NO. ${absenNum}`;
     memberModalName.textContent = card.dataset.name;
+    memberModalRank.textContent = card.dataset.role
+      ? `CONFIDANT // ${card.dataset.role.toUpperCase()}`
+      : `CONFIDANT PASS // NO.${absenNum}`;
 
     if (card.dataset.role) {
       const solid =
@@ -295,14 +358,21 @@ document.addEventListener("DOMContentLoaded", () => {
       2,
       "0"
     )} / ${String(visibleMembersForModal.length).padStart(2, "0")}`;
+
+    // Re-trigger snappy Confidant Slam
+    if (!prefersReducedMotion) {
+      memberModalCard.style.animation = "none";
+      void memberModalCard.offsetWidth;
+      memberModalCard.style.animation = "";
+    }
   };
 
   const openMemberModal = (clickedCard) => {
     visibleMembersForModal = memberCards.filter((c) => !c.hidden);
     currentMemberIdx = Math.max(0, visibleMembersForModal.indexOf(clickedCard));
-    renderMemberModal();
     memberModal.hidden = false;
     document.body.classList.add("modal-open");
+    renderMemberModal();
   };
 
   const closeMemberModal = () => {
@@ -338,7 +408,7 @@ document.addEventListener("DOMContentLoaded", () => {
   applyMemberFilters();
 
   /* ========================================
-     5. 3-MODE FILM ARCHIVE (35MM + CONTACT SHEET + SCRAPBOOK)
+     5. 3-MODE FILM ARCHIVE + SHUTTER CHANNEL FX
      ======================================== */
   const rawFrames = [
     { id: 8, w: 1600, h: 1200, note: "jam pelajaran mode hp" },
@@ -399,6 +469,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const spotlightStage = document.getElementById("spotlight-stage");
   const spotlightBackdrop = document.getElementById("spotlight-backdrop");
   const spotlightImg = document.getElementById("spotlight-img");
+  const shutterWipe = document.getElementById("shutter-wipe");
   const spotlightClickZoom = document.getElementById("spotlight-click-zoom");
   const spotlightPrev = document.getElementById("spotlight-prev");
   const spotlightNext = document.getElementById("spotlight-next");
@@ -437,7 +508,6 @@ document.addEventListener("DOMContentLoaded", () => {
   const lightboxThumbBtns = [];
 
   memoriesData.forEach((mem, i) => {
-    // 1. 35mm Filmstrip rail button
     const fBtn = document.createElement("button");
     fBtn.type = "button";
     fBtn.className = "filmstrip-item" + (i === 0 ? " active" : "");
@@ -453,7 +523,6 @@ document.addEventListener("DOMContentLoaded", () => {
     filmstripTrack.appendChild(fBtn);
     filmstripBtns.push(fBtn);
 
-    // 2. Contact Sheet proof cell
     const cCell = document.createElement("div");
     cCell.className = "contact-cell";
     cCell.tabIndex = 0;
@@ -477,7 +546,6 @@ document.addEventListener("DOMContentLoaded", () => {
     });
     contactGrid.appendChild(cCell);
 
-    // 3. Scrapbook Taped Lab Print
     const sCard = document.createElement("div");
     sCard.className = "scrap-print";
     sCard.tabIndex = 0;
@@ -501,7 +569,6 @@ document.addEventListener("DOMContentLoaded", () => {
     });
     scrapbookGrid.appendChild(sCard);
 
-    // 4. Lightbox film strip thumb
     const lBtn = document.createElement("button");
     lBtn.type = "button";
     lBtn.className = "lightbox-thumb" + (i === 0 ? " active" : "");
@@ -525,6 +592,13 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   };
 
+  const triggerShutterWipe = () => {
+    if (!shutterWipe || prefersReducedMotion) return;
+    shutterWipe.classList.remove("is-wiping");
+    void shutterWipe.offsetWidth;
+    shutterWipe.classList.add("is-wiping");
+  };
+
   const goToSlide = (idx, animate = true) => {
     currentSlide = (idx + memoriesData.length) % memoriesData.length;
     const mem = memoriesData[currentSlide];
@@ -540,14 +614,15 @@ document.addEventListener("DOMContentLoaded", () => {
     spotlightDownload.href = mem.src;
     spotlightDownload.download = mem.downloadName;
 
-    if (animate) {
+    if (animate && !prefersReducedMotion) {
+      triggerShutterWipe();
       spotlightImg.classList.add("is-switching");
       setTimeout(() => {
         spotlightImg.src = mem.src;
         spotlightImg.alt = mem.label;
         spotlightBackdrop.src = mem.thumb;
         spotlightImg.classList.remove("is-switching");
-      }, 120);
+      }, 115);
     } else {
       spotlightImg.src = mem.src;
       spotlightImg.alt = mem.label;
@@ -569,7 +644,6 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
 
-    // Keep Lightbox synced
     lightboxImg.classList.remove("zoomed");
     updateZoomButton(false);
     lightboxImg.src = mem.src;
@@ -597,7 +671,6 @@ document.addEventListener("DOMContentLoaded", () => {
     preloadAdjacent(currentSlide);
   };
 
-  // Switch between 35mm Roll, Contact Sheet, Scrapbook
   galleryViewBtns.forEach((btn) => {
     btn.addEventListener("click", () => {
       activeGalleryMode = btn.dataset.view;
@@ -615,7 +688,6 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  // Autoplay Roll
   const updateAutoplayButtons = (playing) => {
     autoplayBtn.classList.toggle("is-active", playing);
     autoplayBtn.setAttribute("aria-pressed", String(playing));
