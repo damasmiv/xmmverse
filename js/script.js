@@ -120,6 +120,63 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   /* ========================================
+     2B. LIVE TIME-CAPSULE COUNTER
+     ======================================== */
+  const daysSinceStartEl = document.getElementById("days-since-start");
+  const clockSinceStartEl = document.getElementById("clock-since-start");
+  const daysSinceGradEl = document.getElementById("days-since-grad");
+  const clockSinceGradEl = document.getElementById("clock-since-grad");
+  const gradCounterLabelEl = document.getElementById("grad-counter-label");
+
+  if (daysSinceStartEl && daysSinceGradEl) {
+    // Awal tahun ajaran Juli 2023 & Tanggal kelulusan 12 Mei 2026 (WIB +07:00)
+    const startTs = new Date("2023-07-17T07:00:00+07:00").getTime();
+    const gradTs = new Date("2026-05-12T00:00:00+07:00").getTime();
+
+    const formatBreakdown = (diffMs) => {
+      const totalSec = Math.max(0, Math.floor(diffMs / 1000));
+      const days = Math.floor(totalSec / 86400);
+      const hrs = Math.floor((totalSec % 86400) / 3600);
+      const mins = Math.floor((totalSec % 3600) / 60);
+      const secs = totalSec % 60;
+      return {
+        days: days.toLocaleString("id-ID"),
+        clock: `${String(hrs).padStart(2, "0")}j : ${String(mins).padStart(
+          2,
+          "0"
+        )}m : ${String(secs).padStart(2, "0")}d`,
+      };
+    };
+
+    const updateTimeCapsule = () => {
+      const now = Date.now();
+      const sinceStart = formatBreakdown(now - startTs);
+      daysSinceStartEl.textContent = sinceStart.days;
+      if (clockSinceStartEl) clockSinceStartEl.textContent = sinceStart.clock;
+
+      const gradDiff = now - gradTs;
+      if (gradDiff >= 0) {
+        if (gradCounterLabelEl) {
+          gradCounterLabelEl.textContent = "Sejak resmi lulus · 12 Mei 2026";
+        }
+        const sinceGrad = formatBreakdown(gradDiff);
+        daysSinceGradEl.textContent = sinceGrad.days;
+        if (clockSinceGradEl) clockSinceGradEl.textContent = sinceGrad.clock;
+      } else {
+        if (gradCounterLabelEl) {
+          gradCounterLabelEl.textContent = "Menuju kelulusan · 12 Mei 2026";
+        }
+        const untilGrad = formatBreakdown(Math.abs(gradDiff));
+        daysSinceGradEl.textContent = untilGrad.days;
+        if (clockSinceGradEl) clockSinceGradEl.textContent = untilGrad.clock;
+      }
+    };
+
+    updateTimeCapsule();
+    setInterval(updateTimeCapsule, 1000);
+  }
+
+  /* ========================================
      3. OPENING CURTAIN, BACKGROUND MP3 & SPOTIFY PLAYER
      ======================================== */
   const bgMusic = document.getElementById("bg-music");
@@ -518,6 +575,8 @@ document.addEventListener("DOMContentLoaded", () => {
     { id: 21, w: 1600, h: 1067, note: "Perjalanan bersama di atas Jeep" },
     { id: 22, w: 1600, h: 1067, note: "Langkah menuju kelulusan" },
     { id: 23, w: 1600, h: 1067, note: "Penutup babak Angkatan 16" },
+    { id: 24, w: 1600, h: 900, note: "Selfie bareng di koridor sekolah" },
+    { id: 25, w: 1600, h: 1200, note: "Rebahan massal di lantai kelas" },
   ];
 
   const memoriesData = rawFrames.map((item, idx) => {
@@ -534,6 +593,15 @@ document.addEventListener("DOMContentLoaded", () => {
       h: item.h,
     };
   });
+
+  const heroGalleryLabel = document.getElementById("hero-gallery-label");
+  const albumTabBtn = document.getElementById("album-tab-btn");
+  if (heroGalleryLabel) {
+    heroGalleryLabel.textContent = `Lihat ${memoriesData.length} Foto Kenangan`;
+  }
+  if (albumTabBtn) {
+    albumTabBtn.textContent = `Album Foto (${memoriesData.length})`;
+  }
 
   const galleryViewBtns = document.querySelectorAll(".gallery-view-btn");
   const viewPanels = {

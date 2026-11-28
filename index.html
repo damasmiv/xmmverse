@@ -8,9 +8,33 @@
     />
     <meta
       name="description"
-      content="Multimedia 2023 (Angkatan 16, Juli 2023 – 5 Mei 2026) — Ruang kenangan, cerita, lagu, anggota kelas, dan galeri foto."
+      content="Multimedia 2023 (Angkatan 16, Juli 2023 – 12 Mei 2026) — Ruang kenangan, cerita, lagu, anggota kelas, dan galeri foto."
     />
     <meta name="theme-color" content="#f7f3eb" id="meta-theme-color" />
+
+    <!-- Social Share Preview (WhatsApp, Instagram, X, Line)
+         Catatan: setelah deploy ke domain/GitHub Pages, ubah og:image & twitter:image
+         menjadi URL lengkap (misal https://namadomain.com/img/optimized/begron.jpg) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="id_ID" />
+    <meta property="og:site_name" content="Multimedia 2023" />
+    <meta property="og:title" content="Multimedia 2023 — Angkatan 16 (2023–2026)" />
+    <meta
+      property="og:description"
+      content="Ruang kenangan 22 siswa/siswi Multimedia 2023 (Juli 2023 – 12 Mei 2026). We're Multimedia, We Are Family."
+    />
+    <meta property="og:image" content="img/optimized/begron.jpg" />
+    <meta property="og:image:width" content="1920" />
+    <meta property="og:image:height" content="1280" />
+    <meta property="og:image:alt" content="Foto kelulusan kelas Multimedia 2023" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Multimedia 2023 — Angkatan 16 (2023–2026)" />
+    <meta
+      name="twitter:description"
+      content="Ruang kenangan 22 siswa/siswi Multimedia 2023. We're Multimedia, We Are Family."
+    />
+    <meta name="twitter:image" content="img/optimized/begron.jpg" />
+
     <title>Multimedia 2023 — Angkatan 16 (2023–2026)</title>
     <link rel="shortcut icon" type="image/x-icon" href="img/logoicon2-01.png" />
 
@@ -188,7 +212,7 @@
                 <span>Putar Lagu</span>
               </button>
               <a href="#memories" class="btn-ghost">
-                <span>Lihat 22 Foto Kenangan</span>
+                <span id="hero-gallery-label">Lihat 24 Foto Kenangan</span>
                 <span aria-hidden="true">&rarr;</span>
               </a>
             </div>
@@ -199,7 +223,7 @@
               <div class="hero-photo-clip">
                 <img
                   src="img/optimized/begron.jpg"
-                  alt="Kolase kenangan kelas Multimedia 2023 SMK Ariya Metta"
+                  alt="Foto kelulusan kelas Multimedia 2023 SMK Ariya Metta"
                   width="1920"
                   height="1280"
                 />
@@ -249,8 +273,8 @@
               </p>
               <p>
                 Kelas ini berdiri dan terbentuk pada bulan
-                <strong>Juli 2023</strong>, dan telah lulus pada
-                <strong>Mei 2026</strong>. Kami telah melalui berbagai macam
+                <strong>Juli 2023</strong>, dan telah lulus pada tanggal
+                <strong>12 Mei 2026</strong>. Kami telah melalui berbagai macam
                 rintangan, halangan, dan kesulitan. Namun kami tetap solid dan
                 kompak. Meskipun mengalami pergantian Wali Kelas hingga
                 <strong>3 kali</strong>, kami tetap solid dan menjadi keluarga.
@@ -281,12 +305,35 @@
               </p>
             </div>
             <div class="timeline-item">
-              <span class="timeline-date">Mei 2026</span>
+              <span class="timeline-date">12 Mei 2026</span>
               <h3>Lulus, Cerita Tetap Hidup</h3>
               <p>
                 Masa sekolah resmi selesai, namun setiap wajah dan momen kita
                 tersimpan rapi di sini selamanya.
               </p>
+            </div>
+          </div>
+
+          <!-- Live Time-Capsule Counter -->
+          <div class="time-capsule reveal" aria-label="Penghitung waktu kenangan">
+            <div class="capsule-item">
+              <span class="capsule-label">Sejak pertama bertemu &middot; Juli 2023</span>
+              <div class="capsule-value">
+                <strong id="days-since-start">0</strong>
+                <span>hari</span>
+              </div>
+              <span class="capsule-clock" id="clock-since-start">00j : 00m : 00d</span>
+            </div>
+
+            <div class="capsule-divider" aria-hidden="true"></div>
+
+            <div class="capsule-item">
+              <span class="capsule-label" id="grad-counter-label">Sejak resmi lulus &middot; 12 Mei 2026</span>
+              <div class="capsule-value">
+                <strong id="days-since-grad">0</strong>
+                <span>hari</span>
+              </div>
+              <span class="capsule-clock" id="clock-since-grad">00j : 00m : 00d</span>
             </div>
           </div>
         </div>
@@ -683,16 +730,17 @@
               <button
                 type="button"
                 class="tab-btn gallery-view-btn"
+                id="album-tab-btn"
                 data-view="album"
                 role="tab"
                 aria-selected="false"
               >
-                Album Foto (22)
+                Album Foto (24)
               </button>
             </div>
 
             <div class="bar-controls gallery-controls">
-              <span class="counter-text" id="gallery-counter">01 / 22</span>
+              <span class="counter-text" id="gallery-counter">01 / 24</span>
               <button type="button" class="tab-btn" id="gallery-autoplay" aria-pressed="false">
                 Putar Otomatis
               </button>
