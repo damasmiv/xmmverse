@@ -932,4 +932,165 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   goToSlide(0, false);
+
+  /* ========================================
+     6. AMBIENT GOLDEN HOUR DUST & GRADUATION PETALS
+     ======================================== */
+  const ambientCanvas = document.getElementById("ambient-canvas");
+  const prefersReducedMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)"
+  ).matches;
+
+  if (ambientCanvas && !prefersReducedMotion) {
+    const ctx = ambientCanvas.getContext("2d");
+    let width = 0;
+    let height = 0;
+    let dpr = 1;
+    let motes = [];
+    let petals = [];
+    let rafId = null;
+
+    const getPalette = () => {
+      const dark = htmlEl.getAttribute("data-theme") === "darkroom";
+      return dark
+        ? {
+            moteRGB: "235, 206, 142",
+            petalColors: [
+              "rgba(235, 211, 162, 0.42)",
+              "rgba(216, 183, 114, 0.36)",
+              "rgba(244, 232, 206, 0.32)",
+            ],
+          }
+        : {
+            moteRGB: "154, 116, 50",
+            petalColors: [
+              "rgba(182, 138, 74, 0.36)",
+              "rgba(205, 162, 108, 0.34)",
+              "rgba(162, 120, 68, 0.28)",
+            ],
+          };
+    };
+
+    const createMote = (randomY = true) => ({
+      x: Math.random() * width,
+      y: randomY ? Math.random() * height : height + 10,
+      r: 1.1 + Math.random() * 2.1,
+      vy: -(0.12 + Math.random() * 0.24),
+      vx: (Math.random() - 0.5) * 0.16,
+      phase: Math.random() * Math.PI * 2,
+      phaseSpeed: 0.006 + Math.random() * 0.01,
+      baseAlpha: 0.12 + Math.random() * 0.26,
+    });
+
+    const createPetal = (randomY = true) => ({
+      x: Math.random() * width,
+      y: randomY ? Math.random() * height : -20 - Math.random() * 40,
+      size: 4.5 + Math.random() * 4.5,
+      vy: 0.26 + Math.random() * 0.32,
+      vx: 0.1 + Math.random() * 0.24,
+      swayPhase: Math.random() * Math.PI * 2,
+      swaySpeed: 0.008 + Math.random() * 0.01,
+      swayAmp: 0.28 + Math.random() * 0.35,
+      rot: Math.random() * Math.PI * 2,
+      rotSpeed: (Math.random() - 0.5) * 0.012,
+      flipPhase: Math.random() * Math.PI * 2,
+      colorIdx: Math.floor(Math.random() * 3),
+    });
+
+    const setupAmbient = () => {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      ambientCanvas.width = Math.floor(width * dpr);
+      ambientCanvas.height = Math.floor(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const isMobile = width < 768;
+      const targetMotes = isMobile ? 14 : 26;
+      const targetPetals = isMobile ? 6 : 10;
+
+      motes = Array.from({ length: targetMotes }, () => createMote(true));
+      petals = Array.from({ length: targetPetals }, () => createPetal(true));
+    };
+
+    const drawPetal = (p, color) => {
+      const s = p.size;
+      const flip = 0.45 + 0.55 * Math.abs(Math.cos(p.flipPhase));
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.scale(1, flip);
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(0, -s);
+      ctx.bezierCurveTo(s * 0.9, -s * 0.45, s * 0.8, s * 0.65, 0, s);
+      ctx.bezierCurveTo(-s * 0.8, s * 0.65, -s * 0.9, -s * 0.45, 0, -s);
+      ctx.fill();
+      ctx.restore();
+    };
+
+    const tickAmbient = () => {
+      if (document.hidden) {
+        rafId = null;
+        return;
+      }
+
+      ctx.clearRect(0, 0, width, height);
+      const pal = getPalette();
+
+      // 1. Golden Hour Dust Motes (drifting gently upward)
+      for (let i = 0; i < motes.length; i++) {
+        const m = motes[i];
+        m.phase += m.phaseSpeed;
+        m.x += m.vx + Math.sin(m.phase) * 0.14;
+        m.y += m.vy;
+
+        if (m.y < -12) motes[i] = createMote(false);
+        if (m.x < -12) m.x = width + 12;
+        if (m.x > width + 12) m.x = -12;
+
+        const alpha = m.baseAlpha * (0.55 + 0.45 * Math.sin(m.phase * 1.4));
+        const grad = ctx.createRadialGradient(m.x, m.y, 0, m.x, m.y, m.r * 2.6);
+        grad.addColorStop(0, `rgba(${pal.moteRGB}, ${alpha.toFixed(3)})`);
+        grad.addColorStop(1, `rgba(${pal.moteRGB}, 0)`);
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(m.x, m.y, m.r * 2.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 2. Gentle Graduation Petals (floating lazily downward)
+      for (let i = 0; i < petals.length; i++) {
+        const p = petals[i];
+        p.swayPhase += p.swaySpeed;
+        p.flipPhase += p.swaySpeed * 1.3;
+        p.rot += p.rotSpeed;
+        p.x += p.vx + Math.sin(p.swayPhase) * p.swayAmp;
+        p.y += p.vy;
+
+        if (p.y > height + 24 || p.x > width + 30) {
+          petals[i] = createPetal(false);
+          if (Math.random() > 0.5) petals[i].x = Math.random() * width * 0.85;
+        }
+        drawPetal(p, pal.petalColors[p.colorIdx]);
+      }
+
+      rafId = requestAnimationFrame(tickAmbient);
+    };
+
+    setupAmbient();
+    tickAmbient();
+
+    let resizeTimer = null;
+    window.addEventListener("resize", () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(setupAmbient, 200);
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && !rafId) {
+        tickAmbient();
+      }
+    });
+  }
 });

@@ -91,6 +91,10 @@
       </div>
     </div>
 
+    <!-- Subtle Analog Film Grain + Golden Hour Dust & Petals Canvas -->
+    <div class="film-grain" aria-hidden="true"></div>
+    <canvas class="ambient-canvas" id="ambient-canvas" aria-hidden="true"></canvas>
+
     <!-- Delicate Top Reading Progress Line -->
     <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
 
@@ -192,12 +196,14 @@
 
           <figure class="hero-frame reveal">
             <div class="hero-photo-mat">
-              <img
-                src="img/optimized/begron.jpg"
-                alt="Kolase kenangan kelas Multimedia 2023 SMK Ariya Metta"
-                width="1920"
-                height="1280"
-              />
+              <div class="hero-photo-clip">
+                <img
+                  src="img/optimized/begron.jpg"
+                  alt="Kolase kenangan kelas Multimedia 2023 SMK Ariya Metta"
+                  width="1920"
+                  height="1280"
+                />
+              </div>
             </div>
             <figcaption class="hero-caption">
               <span>Arsip Kelas Multimedia 2023 &mdash; 22 siswa/siswi</span>

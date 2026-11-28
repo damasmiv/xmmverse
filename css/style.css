@@ -148,6 +148,29 @@ button {
   margin: 0 auto;
 }
 
+/* Subtle Analog Film Grain & Ambient Canvas */
+.film-grain {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 890;
+  opacity: 0.03;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+[data-theme="darkroom"] .film-grain {
+  opacity: 0.042;
+}
+
+.ambient-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 900;
+}
+
 /* Delicate Reading Line */
 .scroll-progress {
   position: fixed;
@@ -597,10 +620,30 @@ button {
    HERO — PHOTOBOOK COVER
    =========================== */
 .hero {
+  position: relative;
   padding: calc(7.4rem + env(safe-area-inset-top)) 5% 5.5rem;
 }
 
+/* Soft golden-hour sunlight tint */
+.hero::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: min(680px, 85vw);
+  height: 520px;
+  background: radial-gradient(
+    ellipse at top right,
+    var(--accent-soft) 0%,
+    transparent 68%
+  );
+  pointer-events: none;
+  z-index: 0;
+}
+
 .hero-wrap {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -663,12 +706,27 @@ button {
   transition: background-color 0.45s ease, border-color 0.45s ease;
 }
 
+.hero-photo-clip {
+  overflow: hidden;
+}
+
 .hero-photo-mat img {
   width: 100%;
   height: auto;
   max-height: 68vh;
   object-fit: cover;
   filter: sepia(0.06) contrast(1.02);
+  will-change: transform;
+  animation: kenBurnsHero 18s ease-in-out infinite alternate;
+}
+
+@keyframes kenBurnsHero {
+  0% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: scale(1.045) translate3d(0, -1%, 0);
+  }
 }
 
 .hero-caption {
@@ -1236,10 +1294,21 @@ button {
   object-fit: contain;
   box-shadow: 0 18px 48px rgba(0, 0, 0, 0.5);
   transition: opacity 0.35s ease;
+  animation: kenBurnsSlide 14s ease-in-out infinite alternate;
 }
 
 .projector-img.is-switching {
   opacity: 0;
+  animation-play-state: paused;
+}
+
+@keyframes kenBurnsSlide {
+  0% {
+    transform: scale(1);
+  }
+  100% {
+    transform: scale(1.032);
+  }
 }
 
 .stage-arrow {
@@ -2105,8 +2174,13 @@ button {
     animation: none;
   }
   .icon-pill.is-playing .bgm-indicator,
-  .now-playing-pill.is-playing .np-bars i {
+  .now-playing-pill.is-playing .np-bars i,
+  .hero-photo-mat img,
+  .projector-img {
     animation: none;
+  }
+  .ambient-canvas {
+    display: none;
   }
 }
 
