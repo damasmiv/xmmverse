@@ -640,6 +640,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const memberOpenBoothBtn = document.getElementById("member-open-booth");
   const memberTplPills = document.querySelectorAll(".tpl-pill");
   const photoboothModal = document.getElementById("photobooth-modal");
+  const saveImageModal = document.getElementById("save-image-modal");
 
   let visibleMembersForModal = [];
   let currentMemberIdx = 0;
@@ -1217,6 +1218,13 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
+    if (saveImageModal && !saveImageModal.hidden) {
+      if (e.key === "Escape" && typeof closeSaveSheet === "function") {
+        closeSaveSheet();
+      }
+      return;
+    }
+
     if (photoboothModal && !photoboothModal.hidden) {
       if (e.key === "Escape" && typeof closePhotoboothModal === "function") {
         closePhotoboothModal();
@@ -1611,15 +1619,197 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   };
 
-  const triggerCanvasDownload = (canvas, filename) => {
-    const dataUrl = canvas.toDataURL("image/png");
+  const ua = navigator.userAgent || "";
+  const isIOS =
+    /iPad|iPhone|iPod/.test(ua) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const isInAppBrowser = /FBAN|FBAV|Instagram|Line\/|MicroMessenger|wv\)/i.test(
+    ua
+  );
+
+  // Synchronous dataURL -> Blob (preserves iOS Safari/Chrome click user-gesture!)
+  const dataURLToBlob = (dataUrl) => {
+    const parts = dataUrl.split(",");
+    const mimeMatch = parts[0].match(/:(.*?);/);
+    const mime = mimeMatch ? mimeMatch[1] : "image/png";
+    const binary = atob(parts[1]);
+    const len = binary.length;
+    const bytes = new Uint8Array(len);
+    for (let i = 0; i < len; i++) {
+      bytes[i] = binary.charCodeAt(i);
+    }
+    return new Blob([bytes], { type: mime });
+  };
+
+  const canvasToBlobSync = (canvas, mime = "image/png", quality = 0.94) => {
+    const dataUrl = canvas.toDataURL(mime, quality);
+    return dataURLToBlob(dataUrl);
+  };
+
+  // Mobile-Safe Save Image Preview Sheet (guaranteed fallback on iOS/Chrome/WebView)
+  const saveSheetCloseBtn = document.getElementById("save-sheet-close");
+  const saveSheetTitle = document.getElementById("save-sheet-title");
+  const saveSheetImg = document.getElementById("save-sheet-img");
+  const saveSheetShareBtn = document.getElementById("save-sheet-share");
+  const saveSheetDlLink = document.getElementById("save-sheet-dl");
+
+  let activeSaveSheetUrl = null;
+  let activeSaveSheetBlob = null;
+  let activeSaveSheetFilename = "MM2023.png";
+  let activeSaveSheetTitle = "Multimedia 2023";
+
+  const closeSaveSheet = () => {
+    if (!saveImageModal) return;
+    saveImageModal.hidden = true;
+    if (
+      memberModal.hidden &&
+      lightbox.hidden &&
+      (!photoboothModal || photoboothModal.hidden)
+    ) {
+      document.body.classList.remove("modal-open");
+    }
+  };
+
+  const openSaveSheet = (blob, filename, title = "Kartu Siap Disimpan") => {
+    if (!saveImageModal || !saveSheetImg) return;
+    if (activeSaveSheetUrl) {
+      URL.revokeObjectURL(activeSaveSheetUrl);
+    }
+    activeSaveSheetBlob = blob;
+    activeSaveSheetFilename = filename;
+    activeSaveSheetTitle = title;
+    activeSaveSheetUrl = URL.createObjectURL(blob);
+
+    saveSheetImg.src = activeSaveSheetUrl;
+    if (saveSheetTitle) saveSheetTitle.textContent = title;
+    if (saveSheetDlLink) {
+      saveSheetDlLink.href = activeSaveSheetUrl;
+      saveSheetDlLink.download = filename;
+    }
+
+    if (saveSheetShareBtn) {
+      let canShareFile = false;
+      try {
+        const testFile = new File([blob], filename, {
+          type: blob.type || "image/png",
+        });
+        canShareFile = Boolean(
+          navigator.share &&
+            navigator.canShare &&
+            navigator.canShare({ files: [testFile] })
+        );
+      } catch (e) {}
+      saveSheetShareBtn.hidden = !canShareFile;
+    }
+
+    saveImageModal.hidden = false;
+    document.body.classList.add("modal-open");
+  };
+
+  if (saveSheetCloseBtn) {
+    saveSheetCloseBtn.addEventListener("click", closeSaveSheet);
+  }
+  if (saveImageModal) {
+    saveImageModal.addEventListener("click", (e) => {
+      if (e.target === saveImageModal) closeSaveSheet();
+    });
+  }
+  if (saveSheetShareBtn) {
+    saveSheetShareBtn.addEventListener("click", () => {
+      if (!activeSaveSheetBlob) return;
+      try {
+        const file = new File([activeSaveSheetBlob], activeSaveSheetFilename, {
+          type: activeSaveSheetBlob.type || "image/png",
+        });
+        navigator
+          .share({
+            files: [file],
+            title: activeSaveSheetTitle,
+          })
+          .catch(() => {});
+      } catch (e) {}
+    });
+  }
+
+  const triggerBlobLinkDownload = (blob, filename) => {
+    const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
-    link.href = dataUrl;
+    link.href = url;
     link.download = filename;
+    link.rel = "noopener";
+    link.style.display = "none";
     document.body.appendChild(link);
     link.click();
-    link.remove();
+    setTimeout(() => {
+      link.remove();
+    }, 300);
+    // Keep Blob URL alive long enough for Android Chrome Download Manager
+    setTimeout(() => {
+      URL.revokeObjectURL(url);
+    }, 60000);
   };
+
+  const saveBlobImage = (blob, filename, title = "Multimedia 2023") => {
+    // 1. iOS Safari & iOS Chrome: open native Share Sheet ("Simpan Gambar") synchronously
+    if (isIOS || isInAppBrowser) {
+      try {
+        const file = new File([blob], filename, {
+          type: blob.type || "image/png",
+        });
+        if (
+          navigator.share &&
+          navigator.canShare &&
+          navigator.canShare({ files: [file] })
+        ) {
+          navigator
+            .share({
+              files: [file],
+              title,
+            })
+            .catch((err) => {
+              if (err && err.name === "AbortError") return;
+              openSaveSheet(blob, filename, title);
+            });
+          return "shared";
+        }
+      } catch (e) {}
+
+      // Guaranteed fallback for iOS / in-app WebView: preview sheet with long-press save
+      openSaveSheet(blob, filename, title);
+      return "sheet";
+    }
+
+    // 2. Android Chrome & Desktop: reliable Blob ObjectURL download (no 2MB data-URI cap)
+    triggerBlobLinkDownload(blob, filename);
+    return "downloaded";
+  };
+
+  // Upgrade Gallery "Simpan Foto" links for iOS Safari / Chrome so they save cleanly to Photos
+  const attachMobileGalleryDownload = (anchorEl) => {
+    if (!anchorEl) return;
+    anchorEl.addEventListener("click", (e) => {
+      if (!isIOS && !isInAppBrowser) return;
+      const href = anchorEl.getAttribute("href");
+      const dlName = anchorEl.getAttribute("download") || "MM2023-Kenangan.jpg";
+      if (!href || href === "#") return;
+      e.preventDefault();
+
+      fetch(href)
+        .then((res) => {
+          if (!res.ok) throw new Error("Fetch failed");
+          return res.blob();
+        })
+        .then((blob) => {
+          // Open save sheet (since fetch is async, sheet gives a fresh click for Share + long-press)
+          openSaveSheet(blob, dlName, "Foto Kenangan Multimedia 2023");
+        })
+        .catch(() => {
+          window.open(href, "_blank", "noopener");
+        });
+    });
+  };
+  attachMobileGalleryDownload(spotlightDownload);
+  attachMobileGalleryDownload(lightboxDownload);
 
   const loadImageElement = (src) =>
     new Promise((resolve, reject) => {
@@ -1629,15 +1819,8 @@ document.addEventListener("DOMContentLoaded", () => {
       img.src = src;
     });
 
-  // 10A. Member Yearbook Card Template Download
-  const renderMemberYearbookCard = async (card, style = "paper") => {
-    if (document.fonts && document.fonts.ready) {
-      try {
-        await document.fonts.ready;
-      } catch (e) {}
-    }
-
-    const img = await loadImageElement(card.dataset.img);
+  // 10A. Member Yearbook Card Template Download (synchronous draw when image is ready!)
+  const drawMemberYearbookCanvas = (card, img, style = "paper") => {
     const canvas = document.createElement("canvas");
     const W = 1080;
     const H = 1350;
@@ -1776,25 +1959,35 @@ document.addEventListener("DOMContentLoaded", () => {
     ctx.fillText("SMK ARIYA METTA  ·  JULI 2023 – 12 MEI 2026", W / 2, H - 76);
 
     const safeSlug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-    triggerCanvasDownload(canvas, `MM2023-Absen-${absenNum}-${safeSlug}-${style}.png`);
+    return {
+      canvas,
+      filename: `MM2023-Absen-${absenNum}-${safeSlug}-${style}.png`,
+      title: `Kartu Absen ${name}`,
+    };
   };
 
   if (memberDownloadCardBtn) {
-    memberDownloadCardBtn.addEventListener("click", async () => {
+    memberDownloadCardBtn.addEventListener("click", () => {
       const card = visibleMembersForModal[currentMemberIdx];
       if (!card) return;
-      if (memberDlLabel) memberDlLabel.textContent = "Menyiapkan...";
       if (memberDlStatus) memberDlStatus.textContent = "";
-      try {
-        await renderMemberYearbookCard(card, activeMemberTpl);
-        if (memberDlLabel) memberDlLabel.textContent = "Tersimpan ✓";
+
+      const handleSuccess = (mode) => {
+        if (memberDlLabel) memberDlLabel.textContent = "Siap ✓";
         if (memberDlStatus) {
-          memberDlStatus.textContent = "Kartu absen PNG berhasil diunduh!";
+          memberDlStatus.textContent =
+            mode === "shared"
+              ? "Pilih 'Simpan Gambar' di menu HP untuk masuk ke Galeri."
+              : mode === "sheet"
+              ? "Tekan lama gambar di pratinjau untuk menyimpan ke Galeri."
+              : "Kartu absen PNG berhasil diunduh!";
         }
         setTimeout(() => {
           if (memberDlLabel) memberDlLabel.textContent = "Unduh Kartu Absen";
         }, 2200);
-      } catch (err) {
+      };
+
+      const handleError = () => {
         if (memberDlLabel) memberDlLabel.textContent = "Unduh Kartu Absen";
         if (memberDlStatus) {
           memberDlStatus.textContent =
@@ -1802,7 +1995,44 @@ document.addEventListener("DOMContentLoaded", () => {
               ? "Buka lewat Live Server / website online untuk mengunduh kartu foto absen."
               : "Gagal menyiapkan kartu. Coba lagi sebentar.";
         }
+      };
+
+      // Fast synchronous path (keeps iOS Safari/Chrome user gesture intact!)
+      if (memberModalImg && memberModalImg.complete && memberModalImg.naturalWidth > 0) {
+        try {
+          const { canvas, filename, title } = drawMemberYearbookCanvas(
+            card,
+            memberModalImg,
+            activeMemberTpl
+          );
+          const blob = canvasToBlobSync(canvas, "image/png");
+          const mode = saveBlobImage(blob, filename, title);
+          handleSuccess(mode);
+        } catch (err) {
+          handleError();
+        }
+        return;
       }
+
+      // Async fallback if image wasn't loaded yet -> open save sheet on mobile
+      if (memberDlLabel) memberDlLabel.textContent = "Menyiapkan...";
+      loadImageElement(card.dataset.img)
+        .then((img) => {
+          const { canvas, filename, title } = drawMemberYearbookCanvas(
+            card,
+            img,
+            activeMemberTpl
+          );
+          const blob = canvasToBlobSync(canvas, "image/png");
+          if (isIOS || isInAppBrowser) {
+            openSaveSheet(blob, filename, title);
+            handleSuccess("sheet");
+          } else {
+            triggerBlobLinkDownload(blob, filename);
+            handleSuccess("downloaded");
+          }
+        })
+        .catch(handleError);
     });
   }
 
@@ -1828,6 +2058,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const boothUploadIdleBtn = document.getElementById("booth-upload-trigger-idle");
     const boothResultWrap = document.getElementById("booth-result-wrap");
     const boothResultCanvas = document.getElementById("booth-result-canvas");
+    const boothResultImg = document.getElementById("booth-result-img");
+    let latestBoothBlob = null;
+    let latestBoothPreviewUrl = null;
     const boothLiveBar = document.getElementById("booth-live-bar");
     const boothResultBar = document.getElementById("booth-result-bar");
     const boothMirrorBtn = document.getElementById("booth-mirror-btn");
@@ -2326,6 +2559,24 @@ document.addEventListener("DOMContentLoaded", () => {
         ctx.font = '400 22px "IBM Plex Mono", monospace';
         ctx.fillText("MULTIMEDIA 2023  ·  ANGKATAN 16  ·  SMK ARIYA METTA", W / 2, H - 86);
       }
+
+      // Sync rendered canvas to a real <img> + ready-to-save Blob (enables long-press & instant mobile download!)
+      try {
+        latestBoothBlob = canvasToBlobSync(boothResultCanvas, "image/png");
+        if (latestBoothPreviewUrl) {
+          URL.revokeObjectURL(latestBoothPreviewUrl);
+        }
+        latestBoothPreviewUrl = URL.createObjectURL(latestBoothBlob);
+        if (boothResultImg) {
+          boothResultImg.src = latestBoothPreviewUrl;
+          boothResultImg.hidden = false;
+          boothResultCanvas.hidden = true;
+        }
+      } catch (e) {
+        latestBoothBlob = null;
+        if (boothResultImg) boothResultImg.hidden = true;
+        boothResultCanvas.hidden = false;
+      }
     };
 
     const showResultScreen = () => {
@@ -2634,11 +2885,21 @@ document.addEventListener("DOMContentLoaded", () => {
     if (boothDownloadBtn) {
       boothDownloadBtn.addEventListener("click", () => {
         try {
-          triggerCanvasDownload(
-            boothResultCanvas,
-            `MM2023-Photobooth-${activeLayout}-${activeEffect}.png`
+          const blob =
+            latestBoothBlob || canvasToBlobSync(boothResultCanvas, "image/png");
+          const filename = `MM2023-Photobooth-${activeLayout}-${activeEffect}.png`;
+          const mode = saveBlobImage(
+            blob,
+            filename,
+            "Photobooth Multimedia 2023"
           );
-          setStatus("Berhasil Diunduh ✓");
+          setStatus(
+            mode === "shared"
+              ? "Pilih 'Simpan Gambar'"
+              : mode === "sheet"
+              ? "Tekan Lama Foto"
+              : "Berhasil Diunduh ✓"
+          );
         } catch (err) {
           if (boothHintNote) {
             boothHintNote.textContent =

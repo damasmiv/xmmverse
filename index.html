@@ -1215,7 +1215,16 @@
 
           <!-- Rendered Polaroid / Photo Strip Result -->
           <div class="booth-result-wrap" id="booth-result-wrap" hidden>
-            <canvas id="booth-result-canvas" class="booth-result-canvas"></canvas>
+            <canvas id="booth-result-canvas" class="booth-result-canvas" hidden></canvas>
+            <img
+              id="booth-result-img"
+              class="booth-result-canvas"
+              src=""
+              alt="Hasil Photobooth Multimedia 2023"
+            />
+            <span class="booth-longpress-hint">
+              Di HP: klik Simpan di bawah atau tekan lama foto &rarr; Simpan ke Foto
+            </span>
           </div>
 
           <!-- Stage Action Bar -->
@@ -1321,6 +1330,46 @@
             Tips: Di mode Photo Strip, kamera otomatis memotret 3 kali berurutan (atau pilih hingga 3 foto lewat Unggah Foto).
           </p>
         </aside>
+      </div>
+    </div>
+
+    <!-- =====================================
+         MOBILE-SAFE SAVE IMAGE SHEET (FALLBACK / PREVIEW)
+         ===================================== -->
+    <div
+      class="modal-overlay save-sheet-overlay"
+      id="save-image-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="save-sheet-title"
+      hidden
+    >
+      <div class="save-sheet-card">
+        <button
+          type="button"
+          class="modal-close"
+          id="save-sheet-close"
+          aria-label="Tutup"
+        >
+          <i data-feather="x"></i>
+        </button>
+        <span class="modal-absen">SIMPAN KE GALERI HP</span>
+        <h3 id="save-sheet-title">Kartu Siap Disimpan</h3>
+        <div class="save-sheet-img-wrap">
+          <img id="save-sheet-img" src="" alt="Pratinjau foto siap simpan" />
+        </div>
+        <p class="save-sheet-hint">
+          Tekan lama gambar di atas lalu pilih <strong>Simpan ke Foto / Download</strong>, atau klik tombol di bawah.
+        </p>
+        <div class="save-sheet-actions">
+          <button type="button" class="btn-primary" id="save-sheet-share">
+            <i data-feather="share"></i>
+            <span>Simpan / Bagikan</span>
+          </button>
+          <a href="#" download="MM2023.png" class="btn-ghost" id="save-sheet-dl">
+            Unduh File &darr;
+          </a>
+        </div>
       </div>
     </div>
 
