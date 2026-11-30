@@ -3085,4 +3085,46 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     }
   }
+
+  /* ========================================
+     11. LIQUID GLASS INTERACTIVE SPECULAR SHEEN (DESKTOP)
+     ======================================== */
+  if (canHoverFine && !prefersReducedMotion) {
+    const glassSurfaces = document.querySelectorAll(
+      ".time-capsule, .bg-track-card, .now-playing-pill, .floating-music-panel"
+    );
+
+    glassSurfaces.forEach((surface) => {
+      let sheenRaf = null;
+      let lastEvt = null;
+
+      const updateSheen = () => {
+        sheenRaf = null;
+        if (!lastEvt) return;
+        const rect = surface.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const x = ((lastEvt.clientX - rect.left) / rect.width) * 100;
+        const y = ((lastEvt.clientY - rect.top) / rect.height) * 100;
+        surface.style.setProperty("--gx", `${x.toFixed(1)}%`);
+        surface.style.setProperty("--gy", `${y.toFixed(1)}%`);
+        surface.style.setProperty("--glass-sheen-opacity", "0.95");
+      };
+
+      surface.addEventListener("mousemove", (e) => {
+        lastEvt = e;
+        if (!sheenRaf) sheenRaf = requestAnimationFrame(updateSheen);
+      });
+
+      surface.addEventListener("mouseleave", () => {
+        if (sheenRaf) {
+          cancelAnimationFrame(sheenRaf);
+          sheenRaf = null;
+        }
+        lastEvt = null;
+        surface.style.removeProperty("--gx");
+        surface.style.removeProperty("--gy");
+        surface.style.removeProperty("--glass-sheen-opacity");
+      });
+    });
+  }
 });
