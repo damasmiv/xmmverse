@@ -1,10 +1,17 @@
-Taruh file lagu MP3 favorit kelas kalian di folder ini dan beri nama:
+LAGU LATAR WEBSITE
+==================
 
-theme.mp3
+Website memutar file versi ringan ini:
+  audio/theme-web.mp3   (96 kbps, ~2,9 MB — cepat dimuat di HP)
 
-Path lengkapnya:
-  audio/theme.mp3
+File asli kualitas penuh tetap disimpan di:
+  audio/theme.mp3       (320 kbps, ~9,7 MB — tidak dipakai langsung oleh web)
 
-Setelah file theme.mp3 ada di folder ini, lagu akan otomatis diputar
-dengan efek fade-in halus saat pengunjung klik "Buka Arsip & Putar Lagu"
-di layar opening (aman di Chrome, Edge, Firefox, maupun Safari iPhone/Mac).
+Kalau mau ganti lagu:
+1. Taruh file MP3 baru di folder ini.
+2. Kompres jadi versi web (sekitar 96–128 kbps), beri nama theme-web.mp3.
+3. Ubah data-title & data-artist pada tag <audio id="bg-music"> di index.html.
+
+Lagu akan otomatis diputar dengan efek fade-in halus saat pengunjung klik
+"Buka Arsip & Putar Lagu" di layar opening (aman di Chrome, Edge, Firefox,
+maupun Safari iPhone/Mac).

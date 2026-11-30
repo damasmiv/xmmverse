@@ -11,32 +11,53 @@
       content="Multimedia 2023 (Angkatan 16, Juli 2023 – 12 Mei 2026) — Ruang kenangan, cerita, lagu, anggota kelas, dan galeri foto."
     />
     <meta name="theme-color" content="#f7f3eb" id="meta-theme-color" />
+    <link rel="canonical" href="https://multimediaverse.vercel.app/" />
 
-    <!-- Social Share Preview (WhatsApp, Instagram, X, Line)
-         Catatan: setelah deploy ke domain/GitHub Pages, ubah og:image & twitter:image
-         menjadi URL lengkap (misal https://namadomain.com/img/optimized/begron.jpg) -->
+    <!-- Social Share Preview (WhatsApp, Instagram, X, Line) -->
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="id_ID" />
     <meta property="og:site_name" content="Multimedia 2023" />
+    <meta property="og:url" content="https://multimediaverse.vercel.app/" />
     <meta property="og:title" content="Multimedia 2023 — Angkatan 16 (2023–2026)" />
     <meta
       property="og:description"
       content="Ruang kenangan 22 siswa/siswi Multimedia 2023 (Juli 2023 – 12 Mei 2026). We're Multimedia, We Are Family."
     />
-    <meta property="og:image" content="img/optimized/begron.jpg" />
-    <meta property="og:image:width" content="1920" />
-    <meta property="og:image:height" content="1280" />
-    <meta property="og:image:alt" content="Foto kelulusan kelas Multimedia 2023" />
+    <meta property="og:image" content="https://multimediaverse.vercel.app/img/optimized/og-cover.jpg" />
+    <meta property="og:image:secure_url" content="https://multimediaverse.vercel.app/img/optimized/og-cover.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Foto kelulusan kelas Multimedia 2023 SMK Ariya Metta" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Multimedia 2023 — Angkatan 16 (2023–2026)" />
     <meta
       name="twitter:description"
       content="Ruang kenangan 22 siswa/siswi Multimedia 2023. We're Multimedia, We Are Family."
     />
-    <meta name="twitter:image" content="img/optimized/begron.jpg" />
+    <meta name="twitter:image" content="https://multimediaverse.vercel.app/img/optimized/og-cover.jpg" />
 
     <title>Multimedia 2023 — Angkatan 16 (2023–2026)</title>
-    <link rel="shortcut icon" type="image/x-icon" href="img/logoicon2-01.png" />
+
+    <!-- App Icons & Add to Home Screen -->
+    <link rel="icon" type="image/png" sizes="32x32" href="img/icons/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="img/icons/icon-192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="img/icons/apple-touch-icon.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="MM 2023" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+
+    <!-- Prioritize first-screen hero photo -->
+    <link
+      rel="preload"
+      as="image"
+      href="img/optimized/begron.jpg"
+      imagesrcset="img/optimized/begron-sm.jpg 1080w, img/optimized/begron.jpg 1920w"
+      imagesizes="(max-width: 1240px) 92vw, 1140px"
+      fetchpriority="high"
+    />
 
     <!-- Prevent theme flash before first paint -->
     <script>
@@ -58,13 +79,16 @@
       rel="stylesheet"
     />
 
-    <!-- Minimal icons -->
-    <script src="https://unpkg.com/feather-icons"></script>
+    <!-- Self-hosted icons + main script (deferred: never block first paint) -->
+    <script src="js/icons.js" defer></script>
+    <script src="js/script.js" defer></script>
 
     <!-- Stylesheet -->
     <link rel="stylesheet" href="css/style.css" />
   </head>
   <body class="intro-locked">
+    <a href="#home" class="skip-link">Lewati ke konten utama</a>
+
     <!-- Background Nostalgia Audio (edit data-title & data-artist kalau ganti lagu) -->
     <audio
       id="bg-music"
@@ -73,7 +97,7 @@
       data-title="Hyehwadong (or Ssangmundong)"
       data-artist="Reply 1988 OST · Ssangmundong Kids"
     >
-      <source src="audio/theme.mp3" type="audio/mpeg" />
+      <source src="audio/theme-web.mp3" type="audio/mpeg" />
     </audio>
 
     <!-- Minimalist Photobook Opening Curtain -->
@@ -223,16 +247,23 @@
 
           <figure class="hero-frame reveal">
             <div class="hero-photo-mat">
+              <span class="photo-tape photo-tape-left" aria-hidden="true"></span>
+              <span class="photo-tape photo-tape-right" aria-hidden="true"></span>
               <div class="hero-photo-clip">
                 <div class="parallax-inner" data-parallax="26">
                   <img
                     src="img/optimized/begron.jpg"
+                    srcset="img/optimized/begron-sm.jpg 1080w, img/optimized/begron.jpg 1920w"
+                    sizes="(max-width: 1240px) 92vw, 1140px"
                     alt="Foto kelulusan kelas Multimedia 2023 SMK Ariya Metta"
                     width="1920"
                     height="1280"
+                    fetchpriority="high"
+                    decoding="async"
                   />
                 </div>
               </div>
+              <span class="film-date-stamp" aria-hidden="true">&rsquo;26 05 12</span>
             </div>
             <figcaption class="hero-caption">
               <span>Arsip Kelas Multimedia 2023 &mdash; 22 siswa/siswi</span>
@@ -254,15 +285,19 @@
 
           <div class="about-grid">
             <figure class="about-poster reveal">
+              <span class="photo-tape photo-tape-poster" aria-hidden="true"></span>
               <div class="photo-mat">
                 <div class="photo-clip">
                   <div class="parallax-inner" data-parallax="22">
                     <img
                       src="img/optimized/about-us.jpg"
+                      srcset="img/optimized/about-us-sm.jpg 900w, img/optimized/about-us.jpg 1440w"
+                      sizes="(max-width: 960px) 92vw, 560px"
                       alt="Poster X Multimedia goes to Bandung TV"
                       width="1440"
                       height="1018"
                       loading="lazy"
+                      decoding="async"
                     />
                   </div>
                 </div>
@@ -1373,7 +1408,6 @@
       </div>
     </div>
 
-    <!-- JavaScript -->
-    <script src="js/script.js"></script>
+    <!-- JavaScript is loaded with defer in <head> -->
   </body>
 </html>

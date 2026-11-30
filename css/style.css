@@ -12,12 +12,12 @@
   --nav-bg: rgba(247, 243, 235, 0.86);
 
   --text: #1f1d1a;
-  --text-muted: #5d574e;
-  --text-faint: #8e8679;
+  --text-muted: #504a42;
+  --text-faint: #6c6458;
 
   --accent: #9a7432;
   --accent-hover: #7d5c24;
-  --accent-soft: rgba(154, 116, 50, 0.11);
+  --accent-soft: rgba(154, 116, 50, 0.13);
 
   --btn-bg: #1f1d1a;
   --btn-text: #f7f3eb;
@@ -38,12 +38,12 @@
   --nav-bg: rgba(19, 18, 16, 0.86);
 
   --text: #f2ece1;
-  --text-muted: #b3aa9c;
-  --text-faint: #7b7366;
+  --text-muted: #c2b9ac;
+  --text-faint: #9c9385;
 
   --accent: #d8b772;
   --accent-hover: #e7cb8f;
-  --accent-soft: rgba(216, 183, 114, 0.12);
+  --accent-soft: rgba(216, 183, 114, 0.14);
 
   --btn-bg: #f2ece1;
   --btn-text: #131210;
@@ -125,6 +125,37 @@ body.intro-locked {
   overflow: hidden;
 }
 
+/* Hide bottom floating controls while any fullscreen popup/opening curtain is active */
+body.modal-open .now-playing-pill,
+body.modal-open .floating-dock,
+body.intro-locked .now-playing-pill,
+body.intro-locked .floating-dock {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(14px);
+}
+
+/* Keyboard Skip-to-Content Link */
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 4000;
+  padding: 0.65rem 1.1rem;
+  border-radius: 999px;
+  background: var(--btn-bg);
+  color: var(--btn-text);
+  font-size: 0.82rem;
+  font-weight: 600;
+  box-shadow: var(--shadow-sm);
+  transform: translateY(-200%);
+  transition: transform 0.2s ease;
+}
+
+.skip-link:focus-visible {
+  transform: translateY(0);
+}
+
 main {
   overflow-x: clip;
 }
@@ -150,6 +181,30 @@ button {
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
+}
+
+.lightbox :focus-visible,
+.photobooth-modal :focus-visible {
+  outline: 2px solid #d8b772;
+  outline-offset: 3px;
+}
+
+.member-card:focus-visible,
+.album-card:focus-visible {
+  outline: none;
+}
+
+.member-card:focus-visible .member-frame,
+.album-card:focus-visible .album-mat {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft), var(--shadow-sm);
+  transform: translateY(-3px);
+}
+
+.thumb-item:focus-visible,
+.lightbox-thumb:focus-visible {
+  opacity: 1;
+  border-color: var(--accent);
 }
 
 ::selection {
@@ -728,11 +783,70 @@ button {
 }
 
 .hero-photo-mat {
+  position: relative;
   padding: 12px;
   background: var(--surface);
   border: 1px solid var(--line);
   box-shadow: var(--shadow);
   transition: background-color 0.45s ease, border-color 0.45s ease;
+}
+
+/* Tactile Photobook Washi Tape & Analog Date Stamp */
+.photo-tape {
+  position: absolute;
+  z-index: 4;
+  pointer-events: none;
+  background: rgba(226, 212, 184, 0.58);
+  border-top: 1px solid rgba(154, 116, 50, 0.16);
+  border-bottom: 1px solid rgba(154, 116, 50, 0.16);
+  box-shadow: 0 2px 6px rgba(31, 29, 26, 0.08);
+  backdrop-filter: blur(1px);
+  -webkit-backdrop-filter: blur(1px);
+}
+
+[data-theme="darkroom"] .photo-tape {
+  background: rgba(216, 183, 114, 0.2);
+  border-color: rgba(242, 236, 225, 0.12);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+.photo-tape-left {
+  top: -10px;
+  left: 22px;
+  width: 78px;
+  height: 22px;
+  transform: rotate(-12deg);
+}
+
+.photo-tape-right {
+  top: -10px;
+  right: 22px;
+  width: 78px;
+  height: 22px;
+  transform: rotate(11deg);
+}
+
+.photo-tape-poster {
+  top: -10px;
+  left: 50%;
+  width: 86px;
+  height: 22px;
+  transform: translateX(-50%) rotate(-1.6deg);
+}
+
+.film-date-stamp {
+  position: absolute;
+  right: 22px;
+  bottom: 20px;
+  z-index: 3;
+  pointer-events: none;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  color: rgba(255, 168, 88, 0.9);
+  text-shadow: 0 0 8px rgba(255, 128, 36, 0.55), 0 1px 3px rgba(0, 0, 0, 0.7);
+  opacity: 0.88;
 }
 
 .hero-photo-clip,
@@ -849,6 +963,10 @@ button {
   grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr);
   gap: 4rem;
   align-items: center;
+}
+
+.about-poster {
+  position: relative;
 }
 
 .about-poster,
@@ -1245,6 +1363,11 @@ button {
   font-size: 0.88rem;
 }
 
+.minimal-search:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
 .minimal-search input:focus {
   outline: none;
 }
@@ -1423,6 +1546,9 @@ button {
 
 .member-caption {
   padding-top: 0.75rem;
+  min-height: 5rem;
+  display: flex;
+  flex-direction: column;
 }
 
 .member-no {
@@ -2078,6 +2204,7 @@ button {
   flex-direction: column;
   align-items: flex-end;
   gap: 0.6rem;
+  transition: opacity 0.3s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .dock-circle {
@@ -3068,6 +3195,7 @@ button {
 
 .booth-caption-input:focus {
   border-color: #d8b772;
+  box-shadow: 0 0 0 3px rgba(216, 183, 114, 0.22);
 }
 
 .booth-caption-input::placeholder {
@@ -3316,14 +3444,14 @@ button {
   }
 
   .theme-toggle {
-    height: 36px;
-    padding: 0 0.72rem;
+    min-height: 40px;
+    padding: 0 0.78rem;
     font-size: 0.74rem;
   }
 
   .icon-pill {
-    width: 36px;
-    height: 36px;
+    width: 40px;
+    height: 40px;
     padding: 0;
     justify-content: center;
   }
@@ -3334,8 +3462,8 @@ button {
   }
 
   .menu-btn {
-    width: 36px;
-    height: 36px;
+    width: 40px;
+    height: 40px;
   }
 
   .hero {
@@ -3471,8 +3599,36 @@ button {
     padding: 5px;
   }
 
+  .photo-tape-left,
+  .photo-tape-right {
+    width: 56px;
+    height: 17px;
+    top: -8px;
+  }
+
+  .photo-tape-left {
+    left: 14px;
+  }
+
+  .photo-tape-right {
+    right: 14px;
+  }
+
+  .photo-tape-poster {
+    width: 68px;
+    height: 17px;
+    top: -8px;
+  }
+
+  .film-date-stamp {
+    right: 14px;
+    bottom: 14px;
+    font-size: 0.62rem;
+  }
+
   .member-caption {
     padding-top: 0.55rem;
+    min-height: 4.35rem;
   }
 
   .member-no {
@@ -3634,7 +3790,7 @@ button {
   }
 
   .footer-wrap {
-    padding: 3.5rem 20px calc(2.8rem + env(safe-area-inset-bottom));
+    padding: 3.5rem 20px calc(5.8rem + env(safe-area-inset-bottom));
   }
 
   .floating-dock {
@@ -3684,5 +3840,34 @@ button {
 
   .album-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Comfortable Touch Targets on Phones & Tablets */
+@media (pointer: coarse) {
+  .tab-btn,
+  .tpl-pill,
+  .booth-chip,
+  .lb-btn,
+  .dock-circle,
+  .modal-close,
+  .search-clear {
+    min-height: 42px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .modal-close,
+  .dock-circle,
+  .search-clear {
+    min-width: 42px;
+  }
+
+  .text-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0.25rem 0.15rem;
   }
 }

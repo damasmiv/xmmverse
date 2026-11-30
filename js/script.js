@@ -7,6 +7,91 @@ document.addEventListener("DOMContentLoaded", () => {
     "(prefers-reduced-motion: reduce)"
   ).matches;
 
+  // Stack-aware Modal Focus Trap & Restoration (WCAG keyboard navigation)
+  const FOCUSABLE_SELECTOR =
+    'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+  const focusTrapStack = [];
+
+  const getFocusableIn = (container) => {
+    if (!container) return [];
+    return Array.from(container.querySelectorAll(FOCUSABLE_SELECTOR)).filter(
+      (el) => !el.hidden && !el.closest("[hidden]") && el.offsetParent !== null
+    );
+  };
+
+  const pushFocusTrap = (container, preferredEl = null) => {
+    if (!container) return;
+    const opener =
+      document.activeElement && document.activeElement !== document.body
+        ? document.activeElement
+        : null;
+    // Avoid duplicating the same container on top of the stack
+    const existingIdx = focusTrapStack.findIndex((item) => item.container === container);
+    if (existingIdx !== -1) focusTrapStack.splice(existingIdx, 1);
+    focusTrapStack.push({ container, opener });
+
+    requestAnimationFrame(() => {
+      if (container.hidden) return;
+      const target =
+        preferredEl &&
+        !preferredEl.hidden &&
+        !preferredEl.disabled &&
+        preferredEl.offsetParent !== null
+          ? preferredEl
+          : getFocusableIn(container)[0];
+      if (target) {
+        try {
+          target.focus({ preventScroll: true });
+        } catch (e) {
+          target.focus();
+        }
+      }
+    });
+  };
+
+  const popFocusTrap = (container) => {
+    const idx = focusTrapStack.findIndex((item) => item.container === container);
+    if (idx === -1) return;
+    const [entry] = focusTrapStack.splice(idx, 1);
+    if (
+      entry &&
+      entry.opener &&
+      document.contains(entry.opener) &&
+      !entry.opener.hidden &&
+      !entry.opener.closest("[hidden]")
+    ) {
+      requestAnimationFrame(() => {
+        try {
+          entry.opener.focus({ preventScroll: true });
+        } catch (e) {
+          entry.opener.focus();
+        }
+      });
+    }
+  };
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Tab" || !focusTrapStack.length) return;
+    const active = focusTrapStack[focusTrapStack.length - 1];
+    if (!active || active.container.hidden) return;
+    const items = getFocusableIn(active.container);
+    if (!items.length) return;
+    const first = items[0];
+    const last = items[items.length - 1];
+    if (e.shiftKey) {
+      if (document.activeElement === first || !active.container.contains(document.activeElement)) {
+        e.preventDefault();
+        last.focus();
+      }
+    } else if (
+      document.activeElement === last ||
+      !active.container.contains(document.activeElement)
+    ) {
+      e.preventDefault();
+      first.focus();
+    }
+  });
+
   /* ========================================
      0. WARM PAPER / DARKROOM THEME TOGGLE
      ======================================== */
@@ -14,6 +99,9 @@ document.addEventListener("DOMContentLoaded", () => {
   const themeToggle = document.getElementById("theme-toggle");
   const themeLabel = document.getElementById("theme-toggle-label");
   const metaThemeColor = document.getElementById("meta-theme-color");
+  const appleStatusBarMeta = document.querySelector(
+    'meta[name="apple-mobile-web-app-status-bar-style"]'
+  );
 
   const applyTheme = (theme, persist = true) => {
     const clean = theme === "darkroom" ? "darkroom" : "paper";
@@ -25,6 +113,12 @@ document.addEventListener("DOMContentLoaded", () => {
       metaThemeColor.setAttribute(
         "content",
         clean === "paper" ? "#f7f3eb" : "#131210"
+      );
+    }
+    if (appleStatusBarMeta) {
+      appleStatusBarMeta.setAttribute(
+        "content",
+        clean === "paper" ? "default" : "black"
       );
     }
     if (persist) {
@@ -679,11 +773,17 @@ document.addEventListener("DOMContentLoaded", () => {
     renderMemberModal();
     memberModal.hidden = false;
     document.body.classList.add("modal-open");
+    pushFocusTrap(memberModal, memberModalClose);
   };
 
   const closeMemberModal = () => {
     memberModal.hidden = true;
-    if (lightbox.hidden && (!photoboothModal || photoboothModal.hidden)) {
+    popFocusTrap(memberModal);
+    if (
+      lightbox.hidden &&
+      (!photoboothModal || photoboothModal.hidden) &&
+      (!saveImageModal || saveImageModal.hidden)
+    ) {
       document.body.classList.remove("modal-open");
     }
   };
@@ -756,12 +856,17 @@ document.addEventListener("DOMContentLoaded", () => {
       label: `Foto ${num}`,
       note: item.note,
       src: `img/optimized/memories/${item.id}.jpg`,
+      srcSm: `img/optimized/memories-sm/${item.id}.jpg`,
       thumb: `img/optimized/thumbs/${item.id}.jpg`,
       downloadName: `MM2023-Kenangan-${num}.jpg`,
       w: item.w,
       h: item.h,
     };
   });
+
+  // Serve lighter 960px gallery photos on mobile screens, full 1600px on desktop/zoom/download
+  const getDisplaySrc = (mem) =>
+    window.innerWidth <= 900 ? mem.srcSm : mem.src;
 
   const heroGalleryLabel = document.getElementById("hero-gallery-label");
   const albumTabBtn = document.getElementById("album-tab-btn");
@@ -878,7 +983,7 @@ document.addEventListener("DOMContentLoaded", () => {
       memoriesData[(idx - 1 + memoriesData.length) % memoriesData.length];
     [next, prev].forEach((m) => {
       const pre = new Image();
-      pre.src = m.src;
+      pre.src = getDisplaySrc(m);
     });
   };
 
@@ -951,10 +1056,11 @@ document.addEventListener("DOMContentLoaded", () => {
           }, 400);
         };
 
+        const displaySrc = getDisplaySrc(mem);
         spotlightBackdrop.src = mem.thumb;
         spotlightImg.alt = mem.note;
 
-        if (spotlightImg.getAttribute("src") === mem.src) {
+        if (spotlightImg.getAttribute("src") === displaySrc) {
           revealNewSlide();
         } else {
           let revealed = false;
@@ -967,7 +1073,7 @@ document.addEventListener("DOMContentLoaded", () => {
           };
           spotlightImg.onload = finish;
           spotlightImg.onerror = finish;
-          spotlightImg.src = mem.src;
+          spotlightImg.src = displaySrc;
           if (spotlightImg.complete) finish();
           else setTimeout(finish, 160);
         }
@@ -977,7 +1083,7 @@ document.addEventListener("DOMContentLoaded", () => {
         spotlightStage.classList.remove("is-shuttering");
       }, 450);
     } else {
-      spotlightImg.src = mem.src;
+      spotlightImg.src = getDisplaySrc(mem);
       spotlightImg.alt = mem.note;
       spotlightBackdrop.src = mem.thumb;
     }
@@ -999,7 +1105,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     lightboxImg.classList.remove("zoomed");
     updateZoomButton(false);
-    lightboxImg.src = mem.src;
+    lightboxImg.src = getDisplaySrc(mem);
     lightboxImg.alt = mem.note;
     lightboxTitle.textContent = mem.note;
     lightboxCounter.textContent = counterText;
@@ -1115,6 +1221,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const toggleLightboxZoom = () => {
     const zoomed = lightboxImg.classList.toggle("zoomed");
+    if (zoomed) {
+      const mem = memoriesData[currentSlide];
+      if (mem && lightboxImg.getAttribute("src") !== mem.src) {
+        lightboxImg.src = mem.src;
+      }
+    }
     updateZoomButton(zoomed);
   };
 
@@ -1122,13 +1234,19 @@ document.addEventListener("DOMContentLoaded", () => {
     lightbox.hidden = false;
     document.body.classList.add("modal-open");
     goToSlide(idx, false);
+    pushFocusTrap(lightbox, lightboxClose);
   };
 
   const closeLightbox = () => {
     lightbox.hidden = true;
     lightboxImg.classList.remove("zoomed");
     updateZoomButton(false);
-    if (memberModal.hidden && (!photoboothModal || photoboothModal.hidden)) {
+    popFocusTrap(lightbox);
+    if (
+      memberModal.hidden &&
+      (!photoboothModal || photoboothModal.hidden) &&
+      (!saveImageModal || saveImageModal.hidden)
+    ) {
       document.body.classList.remove("modal-open");
     }
   };
@@ -1661,6 +1779,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const closeSaveSheet = () => {
     if (!saveImageModal) return;
     saveImageModal.hidden = true;
+    popFocusTrap(saveImageModal);
     if (
       memberModal.hidden &&
       lightbox.hidden &&
@@ -1704,6 +1823,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     saveImageModal.hidden = false;
     document.body.classList.add("modal-open");
+    pushFocusTrap(saveImageModal, saveSheetCloseBtn);
   };
 
   if (saveSheetCloseBtn) {
@@ -2763,6 +2883,7 @@ document.addEventListener("DOMContentLoaded", () => {
       } else {
         showLiveScreen();
       }
+      pushFocusTrap(photoboothModal, boothCloseBtn);
     };
 
     closePhotoboothModal = () => {
@@ -2777,7 +2898,12 @@ document.addEventListener("DOMContentLoaded", () => {
         boothCaptureBtn.disabled = true;
       }
       photoboothModal.hidden = true;
-      if (memberModal.hidden && lightbox.hidden) {
+      popFocusTrap(photoboothModal);
+      if (
+        memberModal.hidden &&
+        lightbox.hidden &&
+        (!saveImageModal || saveImageModal.hidden)
+      ) {
         document.body.classList.remove("modal-open");
       }
     };
